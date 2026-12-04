@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "customhitsounds-gametest",
+	"version": "1.0.0",
+	"name": "Custom Hit Sounds (tests)",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"com.customhitsounds.test.ChsClientGameTest"
+		]
+	},
+	"depends": {
+		"customhitsounds": "*"
+	}
+}

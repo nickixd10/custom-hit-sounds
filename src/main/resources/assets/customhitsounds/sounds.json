@@ -1,0 +1,152 @@
+{
+  "ding": {
+    "sounds": [
+      "customhitsounds:ding"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "double_ding": {
+    "sounds": [
+      "customhitsounds:double_ding"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "bell": {
+    "sounds": [
+      "customhitsounds:bell"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "click": {
+    "sounds": [
+      "customhitsounds:click"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "tick": {
+    "sounds": [
+      "customhitsounds:tick"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "pop": {
+    "sounds": [
+      "customhitsounds:pop"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "bubble": {
+    "sounds": [
+      "customhitsounds:bubble"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "punch": {
+    "sounds": [
+      "customhitsounds:punch"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "thwack": {
+    "sounds": [
+      "customhitsounds:thwack"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "slap": {
+    "sounds": [
+      "customhitsounds:slap"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "snare": {
+    "sounds": [
+      "customhitsounds:snare"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "smash": {
+    "sounds": [
+      "customhitsounds:smash"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "clank": {
+    "sounds": [
+      "customhitsounds:clank"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "glass": {
+    "sounds": [
+      "customhitsounds:glass"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "coin": {
+    "sounds": [
+      "customhitsounds:coin"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "laser": {
+    "sounds": [
+      "customhitsounds:laser"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "retro": {
+    "sounds": [
+      "customhitsounds:retro"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "bass": {
+    "sounds": [
+      "customhitsounds:bass"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "oof": {
+    "sounds": [
+      "customhitsounds:oof"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "bonk": {
+    "sounds": [
+      "customhitsounds:bonk"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "thud": {
+    "sounds": [
+      "customhitsounds:thud"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
+  },
+  "splat": {
+    "sounds": [
+      "customhitsounds:splat"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
+  },
+  "boing": {
+    "sounds": [
+      "customhitsounds:boing"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
+  },
+  "crunch": {
+    "sounds": [
+      "customhitsounds:crunch"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
+  },
+  "soft_land": {
+    "sounds": [
+      "customhitsounds:soft_land"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
+  }
+}

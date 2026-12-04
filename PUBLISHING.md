@@ -30,7 +30,7 @@ Install JDK 25 (for example from https://adoptium.net), then run `./gradlew buil
    - Source code link: your GitHub repository
    - Issues link: `https://github.com/nickixd10/custom-hit-sounds/issues`
    - Categories: *Utility*, *Game Mechanics* (or *Decoration*), plus *Fabric*
-5. Upload one **version** per jar in `build/libs/`:
+5. Upload one **version** per jar (from the GitHub Release, or `build/libs/`):
 
    | File | Game versions | Loader | Dependency |
    |---|---|---|---|
@@ -55,4 +55,6 @@ Modrinth moderators check the project by hand. These things help it pass quickly
 ## Releasing an update
 
 1. Change `mod_version` in `gradle.properties` and add an entry to `CHANGELOG.md`.
-2. `./gradlew build`, commit, push, then upload the new jars as new Modrinth versions.
+2. Commit and push to `main`.
+3. The *Release* GitHub Action sees the new version, builds every Minecraft version and publishes a GitHub Release `v<version>` with the jars attached.
+4. Upload those jars as new Modrinth versions.

@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "com.customhitsounds.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"SoundBufferLibraryMixin",
+		"SoundEngineMixin",
+		"SoundManagerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
