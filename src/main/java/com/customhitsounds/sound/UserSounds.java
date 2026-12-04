@@ -1,6 +1,7 @@
 package com.customhitsounds.sound;
 
 import com.customhitsounds.CustomHitSounds;
+import com.customhitsounds.compat.Compat;
 import com.customhitsounds.config.ChsConfig;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -13,12 +14,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Stream;
-import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
-import net.minecraft.util.valueproviders.ConstantFloat;
 
 /**
  * Plays .ogg files straight from {@code config/customhitsounds/sounds/} without needing a resource pack.
@@ -84,7 +83,7 @@ public final class UserSounds {
 
 	/** Sound event id for a user file name. */
 	public static Identifier idFor(String fileName) {
-		return Identifier.fromNamespaceAndPath(CustomHitSounds.MOD_ID, FILE_PREFIX + sanitize(fileName));
+		return Compat.id(CustomHitSounds.MOD_ID, FILE_PREFIX + sanitize(fileName));
 	}
 
 	/** Called from SoundManager#getSoundEvent: makes file sounds resolvable without a sounds.json entry. */
@@ -96,7 +95,7 @@ public final class UserSounds {
 		if (!files.containsKey(name)) return null;
 		return EVENTS.computeIfAbsent(name, n -> {
 			WeighedSoundEvents event = new WeighedSoundEvents(location, null);
-			event.addSound(new Sound(location, ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, false, false, 16));
+			event.addSound(Compat.fileSound(location));
 			return event;
 		});
 	}

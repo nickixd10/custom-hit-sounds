@@ -14,7 +14,7 @@ The mod includes:
     Mace attacks keep their original sounds
     And alot more!
 
-Versions: fabric 1.21.11, 26.1-26.3
+Versions (Fabric): 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11, 26.1, 26.2, 26.3 (every version from 1.20 to 26.3 except 1.20.2 and 1.21.2/1.21.3)
 
 Requirements: Fabric Api,Fabric Loader. Mod Menu is optional, but with it you can easily customize the mod to whatever sound you want!
 

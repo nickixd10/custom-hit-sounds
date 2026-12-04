@@ -25,7 +25,7 @@ import net.minecraft.network.chat.Component;
  * Settings screen. Built only from vanilla widgets (no custom rendering), so it works the same on every
  * supported Minecraft version.
  */
-public class ChsConfigScreen extends Screen {
+public class ChsConfigScreen extends ScreenBase {
 	private static final int ROW = 22;
 	private static int selectedCategory = 0;
 

@@ -8,10 +8,12 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 
+import net.minecraft.util.valueproviders.ConstantFloat;
 /** The few Minecraft / Fabric API calls that differ between versions. One copy per versions/<mc> folder. */
 public final class Compat {
 	private Compat() {}
@@ -34,5 +36,24 @@ public final class Compat {
 
 	public static <T> RequiredArgumentBuilder<FabricClientCommandSource, T> argument(String name, ArgumentType<T> type) {
 		return ClientCommands.argument(name, type);
+	}
+
+	/** namespace:path id. */
+	public static Identifier id(String namespace, String path) {
+		return Identifier.fromNamespaceAndPath(namespace, path);
+	}
+
+	/** minecraft:path id. */
+	public static Identifier mcId(String path) {
+		return Identifier.withDefaultNamespace(path);
+	}
+
+	public static Screen currentScreen() {
+		return Minecraft.getInstance().gui.screen();
+	}
+
+	/** A plain sound file (sounds/<path>.ogg) for a user sound. */
+	public static Sound fileSound(Identifier location) {
+		return new Sound(location, ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, false, false, 16);
 	}
 }

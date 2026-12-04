@@ -24,8 +24,10 @@ public final class CustomHitSounds implements ClientModInitializer {
 		ChsConfig.load();
 		UserSounds.reload();
 
+		boolean selfTest = SelfTest.enabled();
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			SoundRouter.flush();
+			if (selfTest) SelfTest.tick(client);
 			if (screenToOpen != null) {
 				com.customhitsounds.compat.Compat.setScreen(screenToOpen);
 				screenToOpen = null;

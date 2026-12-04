@@ -56,6 +56,14 @@ jobs:
             | 26.2 | `custom-hit-sounds-*+mc26.2.jar` |
             | 26.1, 26.1.1, 26.1.2 | `custom-hit-sounds-*+mc26.1.2.jar` |
             | 1.21.11 | `custom-hit-sounds-*+mc1.21.11.jar` |
+            | 1.21.9, 1.21.10 | `custom-hit-sounds-*+mc1.21.10.jar` |
+            | 1.21.6, 1.21.7, 1.21.8 | `custom-hit-sounds-*+mc1.21.8.jar` |
+            | 1.21.5 | `custom-hit-sounds-*+mc1.21.5.jar` |
+            | 1.21.4 | `custom-hit-sounds-*+mc1.21.4.jar` |
+            | 1.21, 1.21.1 | `custom-hit-sounds-*+mc1.21.1.jar` |
+            | 1.20.5, 1.20.6 | `custom-hit-sounds-*+mc1.20.6.jar` |
+            | 1.20.3, 1.20.4 | `custom-hit-sounds-*+mc1.20.4.jar` |
+            | 1.20, 1.20.1 | `custom-hit-sounds-*+mc1.20.1.jar` |
 
             See CHANGELOG.md for what's new.
           files: build/libs/*.jar

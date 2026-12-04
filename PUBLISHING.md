@@ -35,9 +35,17 @@ Install JDK 25 (for example from https://adoptium.net), then run `./gradlew buil
    | File | Game versions | Loader | Dependency |
    |---|---|---|---|
    | `...+mc26.3.jar` | 26.3 | Fabric | Fabric API (required), Mod Menu (optional) |
-   | `...+mc26.2.jar` | 26.2 | Fabric | same |
-   | `...+mc26.1.2.jar` | 26.1, 26.1.1, 26.1.2 | Fabric | same |
-   | `...+mc1.21.11.jar` | 1.21.11 | Fabric | same |
+   | `...+mc26.2.jar` | 26.2 | Fabric | Fabric API (required), Mod Menu (optional) |
+   | `...+mc26.1.2.jar` | 26.1, 26.1.1, 26.1.2 | Fabric | Fabric API (required), Mod Menu (optional) |
+   | `...+mc1.21.11.jar` | 1.21.11 | Fabric | Fabric API (required), Mod Menu (optional) |
+   | `...+mc1.21.10.jar` | 1.21.9, 1.21.10 | Fabric | Fabric API (required), Mod Menu (optional) |
+   | `...+mc1.21.8.jar` | 1.21.6, 1.21.7, 1.21.8 | Fabric | Fabric API (required), Mod Menu (optional) |
+   | `...+mc1.21.5.jar` | 1.21.5 | Fabric | Fabric API (required), Mod Menu (optional) |
+   | `...+mc1.21.4.jar` | 1.21.4 | Fabric | Fabric API (required), Mod Menu (optional) |
+   | `...+mc1.21.1.jar` | 1.21, 1.21.1 | Fabric | Fabric API (required), Mod Menu (optional) |
+   | `...+mc1.20.6.jar` | 1.20.5, 1.20.6 | Fabric | Fabric API (required), Mod Menu (optional) |
+   | `...+mc1.20.4.jar` | 1.20.3, 1.20.4 | Fabric | Fabric API (required), Mod Menu (optional) |
+   | `...+mc1.20.1.jar` | 1.20, 1.20.1 | Fabric | Fabric API (required), Mod Menu (optional) |
 
    Version number: e.g. `1.0.0+mc26.3`. Changelog: copy from `CHANGELOG.md`.
 6. Add an icon later (512×512 PNG) and screenshots in the Gallery tab.

@@ -30,9 +30,9 @@ public final class SoundRouter {
 
 	private static final Map<Identifier, Target> TARGETS = new HashMap<>();
 	private static final Set<Identifier> MACE_SOUNDS = Set.of(
-		Identifier.withDefaultNamespace("item.mace.smash_air"),
-		Identifier.withDefaultNamespace("item.mace.smash_ground"),
-		Identifier.withDefaultNamespace("item.mace.smash_ground_heavy")
+		Compat.mcId("item.mace.smash_air"),
+		Compat.mcId("item.mace.smash_ground"),
+		Compat.mcId("item.mace.smash_ground_heavy")
 	);
 	/** How long a mace smash "covers" hit sounds played at the same spot. */
 	private static final long MACE_WINDOW_NANOS = 200_000_000L;
@@ -50,8 +50,8 @@ public final class SoundRouter {
 
 	static {
 		for (HitCategory c : HitCategory.values()) {
-			c.playerSounds.forEach(p -> TARGETS.put(Identifier.withDefaultNamespace(p), new Target(c, false)));
-			c.mobSounds.forEach(p -> TARGETS.put(Identifier.withDefaultNamespace(p), new Target(c, true)));
+			c.playerSounds.forEach(p -> TARGETS.put(Compat.mcId(p), new Target(c, false)));
+			c.mobSounds.forEach(p -> TARGETS.put(Compat.mcId(p), new Target(c, true)));
 		}
 	}
 

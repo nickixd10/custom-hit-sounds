@@ -27,10 +27,26 @@ subprojects {
 		}
 	}
 
+	// Shared code lives in <root>/src/main. It is copied into the build folder first, so that:
+	//  - a file in versions/<mc>/src/main/java replaces the shared file with the same path;
+	//  - Minecraft versions before 1.21.11 (where Mojang called Identifier "ResourceLocation")
+	//    get that name swapped in. Set identifier_class=ResourceLocation in their gradle.properties.
+	def idClass = project.findProperty('identifier_class') ?: 'Identifier'
+	def versionJava = project.file('src/main/java')
+	def preprocess = tasks.register('preprocessSharedSources', Sync) {
+		inputs.property 'identifierClass', idClass
+		from(rootProject.file('src/main/java')) {
+			exclude { el -> !el.directory && new File(versionJava, el.relativePath.pathString).exists() }
+			if (idClass != 'Identifier') {
+				filter { String line -> line.replaceAll(/\bIdentifier\b/, idClass) }
+			}
+		}
+		into layout.buildDirectory.dir('preprocessed/main/java')
+	}
 	sourceSets {
 		main {
-			// Version-specific folder first so it can shadow common files with the same name.
-			java.srcDirs = [project.file('src/main/java'), rootProject.file('src/main/java')]
+			java.srcDirs = [versionJava]
+			java.srcDir(preprocess)
 			resources.srcDirs = [project.file('src/main/resources'), rootProject.file('src/main/resources')]
 		}
 	}
@@ -41,32 +57,36 @@ subprojects {
 			version        : project.version,
 			minecraft_range: project.property('minecraft_range'),
 			loader_version : rootProject.property('loader_version'),
-			java_version   : javaVersion
+			java_version   : javaVersion,
+			mixin_java     : javaVersion >= 21 ? 21 : 17
 		]
 		inputs.properties props
-		filesMatching('fabric.mod.json') {
+		filesMatching(['fabric.mod.json', 'customhitsounds.mixins.json']) {
 			expand props
 		}
 	}
 
-	// Automated in-game tests (src/gametest). Run with: ./gradlew :<mc>:runClientGameTest
-	fabricApi {
-		configureTests {
-			createSourceSet = true
-			modId = 'customhitsounds-gametest'
-			enableGameTests = false
-			enableClientGameTests = true
-			eula = true
+	// Automated in-game tests (src/gametest), for versions whose Fabric API has the client
+	// game test API (1.21.4+). Run with: ./gradlew :<mc>:runClientGameTest
+	if (project.findProperty('client_gametest') == 'true') {
+		fabricApi {
+			configureTests {
+				createSourceSet = true
+				modId = 'customhitsounds-gametest'
+				enableGameTests = false
+				enableClientGameTests = true
+				eula = true
+			}
 		}
-	}
-	sourceSets.named('gametest') {
-		java.srcDirs = [rootProject.file('src/gametest/java')]
-		resources.srcDirs = [rootProject.file('src/gametest/resources')]
-	}
-	tasks.matching { it.name == 'runClientGameTest' }.configureEach {
-		// Write the game's audio to a .wav file instead of a sound card (there is none in CI).
-		environment 'ALSOFT_CONF', rootProject.file('tools/alsoft-wave.conf').absolutePath
-		jvmArgs '-Dcustomhitsounds.debug=true'
+		sourceSets.named('gametest') {
+			java.srcDirs = [rootProject.file('src/gametest/java')]
+			resources.srcDirs = [rootProject.file('src/gametest/resources')]
+		}
+		tasks.matching { it.name == 'runClientGameTest' }.configureEach {
+			// Write the game's audio to a .wav file instead of a sound card (there is none in CI).
+			environment 'ALSOFT_CONF', rootProject.file('tools/alsoft-wave.conf').absolutePath
+			jvmArgs '-Dcustomhitsounds.debug=true'
+		}
 	}
 
 	loom {
@@ -89,13 +109,13 @@ subprojects {
 			modImplementation "net.fabricmc:fabric-loader:${rootProject.property('loader_version')}"
 			modImplementation "net.fabricmc.fabric-api:fabric-api:${project.property('fabric_api_version')}"
 			if (project.hasProperty('modmenu_version')) {
-				modCompileOnly "com.terraformersmc:modmenu:${project.property('modmenu_version')}"
+				modCompileOnly("com.terraformersmc:modmenu:${project.property('modmenu_version')}") { transitive = false }
 			}
 		} else {
 			implementation "net.fabricmc:fabric-loader:${rootProject.property('loader_version')}"
 			implementation "net.fabricmc.fabric-api:fabric-api:${project.property('fabric_api_version')}"
 			if (project.hasProperty('modmenu_version')) {
-				compileOnly "com.terraformersmc:modmenu:${project.property('modmenu_version')}"
+				compileOnly("com.terraformersmc:modmenu:${project.property('modmenu_version')}") { transitive = false }
 			}
 		}
 	}
