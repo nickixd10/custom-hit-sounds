@@ -1,0 +1,17 @@
+Custom Hit Sounds is a mod where you can fully customize the fall, hit and crit sounds to your liking. Instead of using finding a texture pack, you can change your sounds directly ingame. 
+
+The mod includes:
+    25 built-in sounds
+    Custom .ogg sound support
+    Use any existing Minecraft sound
+    Random sounds for each hit
+    Custom volume and pitch
+    Random pitch variation
+    Critical, strong, weak and knockback hit sounds
+    Custom fall sounds
+    Mace attacks keep their original sounds
+    And alot more!
+
+Versions: fabric 1.21.11, 26.1-26.3
+
+Requirements: Fabric Api,Fabric Loader. Mod Menu is optional, but with it you can easily customize the mod to whatever sound you want!
