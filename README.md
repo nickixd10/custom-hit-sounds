@@ -1,5 +1,7 @@
 Custom Hit Sounds is a mod where you can fully customize the fall, hit and crit sounds to your liking. Instead of using finding a texture pack, you can change your sounds directly ingame. 
 
+<img width="996" height="801" alt="image" src="https://github.com/user-attachments/assets/e22f0092-179d-4a6f-aae4-0e7c7092c0e7" />
+
 The mod includes:
     25 built-in sounds
     Custom .ogg sound support
@@ -15,3 +17,5 @@ The mod includes:
 Versions: fabric 1.21.11, 26.1-26.3
 
 Requirements: Fabric Api,Fabric Loader. Mod Menu is optional, but with it you can easily customize the mod to whatever sound you want!
+
+
