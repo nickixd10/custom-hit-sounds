@@ -1,4 +1,56 @@
 {
+  "hit": {
+    "sounds": [
+      "customhitsounds:hit1",
+      "customhitsounds:hit2",
+      "customhitsounds:hit3"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "hit1": {
+    "sounds": [
+      "customhitsounds:hit1"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "hit2": {
+    "sounds": [
+      "customhitsounds:hit2"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "hit3": {
+    "sounds": [
+      "customhitsounds:hit3"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "classic_hit": {
+    "sounds": [
+      "minecraft:damage/hit1",
+      "minecraft:damage/hit2",
+      "minecraft:damage/hit3"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "classic_hit1": {
+    "sounds": [
+      "minecraft:damage/hit1"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "classic_hit2": {
+    "sounds": [
+      "minecraft:damage/hit2"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "classic_hit3": {
+    "sounds": [
+      "minecraft:damage/hit3"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
   "ding": {
     "sounds": [
       "customhitsounds:ding"

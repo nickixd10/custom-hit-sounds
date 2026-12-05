@@ -13,7 +13,21 @@ import java.util.Map;
  * Players can also drop their own .ogg files into {@code config/customhitsounds/sounds/}.
  */
 public final class SoundLibrary {
-	public record Entry(String spec, String name) {}
+	/** group: the heading the sound is listed under in the sound picker. */
+	public record Entry(String spec, String name, String group) {
+		public Entry(String spec, String name) {
+			this(spec, name, "");
+		}
+	}
+
+	public static final String GROUP_FEATURED = "Featured";
+	public static final String GROUP_BUILT_IN = "Built-in sounds";
+	public static final String GROUP_VANILLA = "Minecraft sounds";
+	public static final String GROUP_FILES = "Your .ogg files";
+	public static final String GROUP_OTHER = "Other";
+
+	/** Shown first: the hit sound set and the 1.8 hit sound. Keep in sync with sounds.json. */
+	public static final Map<String, String> FEATURED = new LinkedHashMap<>();
 
 	/** Original sounds shipped in assets/customhitsounds/sounds. Keep in sync with sounds.json. */
 	public static final Map<String, String> BUILT_IN = new LinkedHashMap<>();
@@ -21,6 +35,16 @@ public final class SoundLibrary {
 	public static final Map<String, String> VANILLA = new LinkedHashMap<>();
 
 	static {
+		FEATURED.put("hit", "Hit (random 1-3)");
+		FEATURED.put("hit1", "Hit 1");
+		FEATURED.put("hit2", "Hit 2");
+		FEATURED.put("hit3", "Hit 3");
+		// These play Minecraft's own damage/hit1-3 files: the hit sound of 1.8 (in 1.8 a crit made the same sound).
+		FEATURED.put("classic_hit", "1.8 Hit (random, like in 1.8)");
+		FEATURED.put("classic_hit1", "1.8 Hit 1");
+		FEATURED.put("classic_hit2", "1.8 Hit 2");
+		FEATURED.put("classic_hit3", "1.8 Hit 3");
+
 		BUILT_IN.put("ding", "Ding");
 		BUILT_IN.put("double_ding", "Double Ding");
 		BUILT_IN.put("bell", "Bell");
@@ -66,15 +90,16 @@ public final class SoundLibrary {
 
 	private SoundLibrary() {}
 
-	/** Every selectable sound, in menu order: built-in, vanilla, user files, then "none" (mute). */
+	/** Every selectable sound, in menu order: featured, built-in, vanilla, user files, then "none" (mute). */
 	public static List<Entry> all() {
 		List<Entry> list = new ArrayList<>();
-		BUILT_IN.forEach((id, name) -> list.add(new Entry("customhitsounds:" + id, name)));
-		VANILLA.forEach((id, name) -> list.add(new Entry(id, name)));
+		FEATURED.forEach((id, name) -> list.add(new Entry("customhitsounds:" + id, name, GROUP_FEATURED)));
+		BUILT_IN.forEach((id, name) -> list.add(new Entry("customhitsounds:" + id, name, GROUP_BUILT_IN)));
+		VANILLA.forEach((id, name) -> list.add(new Entry(id, name, GROUP_VANILLA)));
 		for (String file : UserSounds.names()) {
-			list.add(new Entry("file:" + file, "File: " + file));
+			list.add(new Entry("file:" + file, "File: " + file, GROUP_FILES));
 		}
-		list.add(new Entry("none", "None (mute)"));
+		list.add(new Entry("none", "None (mute)", GROUP_OTHER));
 		return list;
 	}
 

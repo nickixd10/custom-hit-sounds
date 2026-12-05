@@ -3,6 +3,7 @@ package com.customhitsounds;
 import com.customhitsounds.compat.Compat;
 import com.customhitsounds.config.ChsConfig;
 import com.customhitsounds.gui.ChsConfigScreen;
+import com.customhitsounds.gui.SoundPickerScreen;
 import com.customhitsounds.sound.HitCategory;
 import com.customhitsounds.sound.SoundRouter;
 import com.customhitsounds.sound.UserSounds;
@@ -92,9 +93,20 @@ public final class SelfTest {
 				ChsConfig.load();
 				Compat.setScreen(new ChsConfigScreen(Compat.currentScreen()));
 			}
-			case 160 -> {
-				// The settings screen has been drawn for 3 seconds without crashing.
+			case 130 -> {
+				// The settings screen has been drawn for 1.5 seconds without crashing.
 				report("settings screen", Compat.currentScreen() instanceof ChsConfigScreen);
+				boolean events = true;
+				for (String id : new String[]{"hit", "hit1", "hit2", "hit3", "classic_hit", "classic_hit1", "classic_hit2", "classic_hit3"}) {
+					events &= mc.getSoundManager().getSoundEvent(Compat.id("customhitsounds", id)) != null;
+				}
+				report("new sound events", events);
+				report("new sound files", mc.getResourceManager().getResource(Compat.id("customhitsounds", "sounds/hit1.ogg")).isPresent()
+					&& mc.getResourceManager().getResource(Compat.mcId("sounds/damage/hit1.ogg")).isPresent());
+				Compat.setScreen(new SoundPickerScreen(Compat.currentScreen(), HitCategory.CRIT));
+			}
+			case 160 -> {
+				report("sound picker", Compat.currentScreen() instanceof SoundPickerScreen);
 				SoundRouter.debugListener = null;
 				System.out.println(failures == 0 ? "[CHS-SELFTEST] ALL CHECKS PASSED" : "[CHS-SELFTEST] " + failures + " CHECK(S) FAILED");
 			}

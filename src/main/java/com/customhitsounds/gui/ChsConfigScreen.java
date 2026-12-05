@@ -85,9 +85,10 @@ public class ChsConfigScreen extends ScreenBase {
 		y += ROW;
 
 		addRenderableWidget(Button.builder(Component.literal("<"), b -> cycleSound(-1)).bounds(left, y, 20, 20).build());
-		addRenderableWidget(Button.builder(Component.literal(SoundLibrary.describe(s.sound)).withStyle(ChatFormatting.AQUA), b -> cycleSound(1))
+		addRenderableWidget(Button.builder(Component.literal(SoundLibrary.describe(s.sound)).withStyle(ChatFormatting.AQUA)
+				.append(Component.literal("  ▼").withStyle(ChatFormatting.GRAY)), b -> Compat.setScreen(new SoundPickerScreen(this, category())))
 			.bounds(left + 24, y, w - 24 - 24 - 64, 20)
-			.tooltip(Tooltip.create(Component.literal("Click (or use < >) to pick a sound.\nOr type any sound id in the box below.")))
+			.tooltip(Tooltip.create(Component.literal("Click to see all sounds in a list (with search).\n< > steps through them one by one.\nOr type any sound id in the box below.")))
 			.build());
 		addRenderableWidget(Button.builder(Component.literal(">"), b -> cycleSound(1)).bounds(left + w - 20 - 64 - 4, y, 20, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("▶ Test"), b -> SoundRouter.preview(settings()))
