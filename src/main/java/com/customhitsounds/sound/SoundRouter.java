@@ -24,7 +24,7 @@ import net.minecraft.util.RandomSource;
 public final class SoundRouter {
 	private record Target(HitCategory category, boolean mobVariant) {}
 
-	private record Pending(SoundInstance original, HitCategory category, boolean originalCancelled) {}
+	private record Pending(SoundInstance original, HitCategory category, boolean originalCancelled, long time) {}
 
 	private record MaceHit(double x, double y, double z, long time) {}
 
@@ -82,13 +82,14 @@ public final class SoundRouter {
 		if (!passesFilters(config, target, sound)) return false;
 
 		if (target.category().kind == HitCategory.Kind.HIT && config.ignoreMaceHits) {
-			if (isMaceHit(sound)) {
+			long now = System.nanoTime();
+			if (isMaceHit(sound, now)) {
 				debug("mace-kept " + target.category().id);
 				return false;
 			}
 			// The mace sound can arrive right after the hit sound (same server tick), so wait
 			// until the end of this frame before deciding. That is at most a few milliseconds.
-			PENDING.add(new Pending(sound, target.category(), !settings.keepVanillaSound));
+			PENDING.add(new Pending(sound, target.category(), !settings.keepVanillaSound, now));
 			return !settings.keepVanillaSound;
 		}
 
@@ -102,7 +103,7 @@ public final class SoundRouter {
 		List<Pending> list = new ArrayList<>(PENDING);
 		PENDING.clear();
 		for (Pending p : list) {
-			if (isMaceHit(p.original())) {
+			if (isMaceHit(p.original(), p.time())) {
 				debug("mace-kept " + p.category().id);
 				if (p.originalCancelled()) playUnchanged(p.original());
 			} else {
@@ -137,10 +138,10 @@ public final class SoundRouter {
 		while (MACE_HITS.size() > 32) MACE_HITS.removeFirst();
 	}
 
-	private static boolean isMaceHit(SoundInstance sound) {
-		long now = System.nanoTime();
-		MACE_HITS.removeIf(m -> now - m.time() > MACE_WINDOW_NANOS);
+	/** Was there a mace smash at the same spot around that time? How long ago it is now does not matter (lag). */
+	private static boolean isMaceHit(SoundInstance sound, long time) {
 		for (MaceHit m : MACE_HITS) {
+			if (Math.abs(time - m.time()) > MACE_WINDOW_NANOS) continue;
 			double dx = m.x() - sound.getX(), dy = m.y() - sound.getY(), dz = m.z() - sound.getZ();
 			if (dx * dx + dy * dy + dz * dz <= SAME_SPOT_SQ) return true;
 		}

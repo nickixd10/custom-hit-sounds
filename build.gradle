@@ -123,7 +123,8 @@ subprojects {
 	}
 	if (selfTest) {
 		tasks.matching { it.name == 'runClient' }.configureEach {
-			args '--width', '1280', '--height', '960'
+			def size = (System.getenv('SELFTEST_SIZE') ?: '1280x960').split('x')
+			args '--width', size[0], '--height', size[1]
 			environment 'CHS_VERSION', mc
 			environment 'ALSOFT_CONF', rootProject.file('tools/alsoft-wave.conf').absolutePath
 		}

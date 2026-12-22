@@ -5,6 +5,7 @@ import com.customhitsounds.config.CategorySettings;
 import com.customhitsounds.config.ChsConfig;
 import com.customhitsounds.gui.ChsConfigScreen;
 import com.customhitsounds.gui.GuiProbe;
+import com.customhitsounds.gui.Pictures;
 import com.customhitsounds.sound.HitCategory;
 import com.customhitsounds.sound.SoundLibrary;
 import com.customhitsounds.sound.SoundRouter;
@@ -101,6 +102,12 @@ public final class SelfTest {
 			check("crit replaced", "replaced minecraft:entity.player.attack.crit -> customhitsounds:ding", true);
 			play(mc, "entity.player.attack.crit", 0);
 			play(mc, "item.mace.smash_ground", 0);
+			try {
+				// a lag spike must not make a difference
+				Thread.sleep(300);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			}
 		});
 		step(5, () -> {
 			report("mace smash ignored events=" + EVENTS, saw("mace-kept crit") && !saw("replaced"));
@@ -162,6 +169,7 @@ public final class SelfTest {
 				if (mc.getSoundManager().getSoundEvent(Compat.id("customhitsounds", id)) == null) report("sound event " + id, false);
 				boolean file = e.wave().isEmpty() || mc.getResourceManager().getResource(Compat.id("customhitsounds", "sounds/" + id + ".ogg")).isPresent();
 				if (!file) report("sound file " + id, false);
+				if (!Pictures.of(e).equals(id)) report("picture of " + id, false);
 			}
 			report("library has " + specs.size() + " sounds", specs.size() > 130);
 			report("1.8 hit sound file", mc.getResourceManager().getResource(Compat.mcId("sounds/damage/hit1.ogg")).isPresent());
@@ -191,87 +199,108 @@ public final class SelfTest {
 		});
 		step(10, () -> report("settings screen", Compat.currentScreen() instanceof ChsConfigScreen));
 		double[] before = {0};
+		String[] sound = {""};
+		// the pictures are drawn on other threads
+		step(60, () -> {
+		});
 		shot("main");
 		step(1, () -> before[0] = GuiProbe.scroll(Compat.currentScreen(), "Sounds"));
 		mouse("Sounds", "wheel", 0.4, 0.5, 5, 0);
-		step(20, () -> report("mouse wheel scrolls the list", GuiProbe.scroll(Compat.currentScreen(), "Sounds") > before[0] + 100));
-		mouse("Sounds", "drag", 0.985, 0.6, 0.985, 0.05);
+		step(20, () -> report("mouse wheel scrolls the cards", GuiProbe.scroll(Compat.currentScreen(), "Sounds") > before[0] + 100));
+		mouse("Sounds", "drag", 0.996, 0.6, 0.996, 0.01);
 		step(20, () -> report("scroll bar can be dragged", GuiProbe.scroll(Compat.currentScreen(), "Sounds") < 200));
 
-		mouse("Big fall", "click", 0.3, 0.5, 0, 0);
+		mouse("Big fall", "click", 0.3, 0.7, 0, 0);
 		mouse("Sounds", "wheel", 0.4, 0.5, 4, 0); // away from the sound that is selected already
-		step(12, () -> {
-			patience = 100;
-			until = () -> !GuiProbe.moving(Compat.currentScreen(), "Sounds");
+		still();
+		step(1, () -> {
+			EVENTS.clear();
+			sound[0] = GuiProbe.sound(Compat.currentScreen(), 1);
 		});
-		step(1, EVENTS::clear);
-		mouse("Sounds", "click", 0.4, 0.5, 0, 0);
+		mouse("Sounds/1", "click", 0.4, 0.5, 0, 0);
 		step(8, () -> {
 			CategorySettings s = ChsConfig.get().category(HitCategory.BIG_FALL);
-			report("clicking a sound picks it for the selected hit (" + s.sound + ")", s.enabled && !s.sound.equals("customhitsounds:thud") && saw("preview " + s.sound));
+			report("clicking a card picks it for the selected hit (" + s.sound + ")", s.enabled && s.sound.equals(sound[0]) && saw("preview " + s.sound));
 			EVENTS.clear();
 		});
-		mouse("Sounds", "click", 0.03, 0.25, 0, 0);
+		mouse("Sounds/2", "click", 0.92, 0.88, 0, 0);
 		step(8, () -> {
 			CategorySettings s = ChsConfig.get().category(HitCategory.BIG_FALL);
-			report("the arrow only plays (" + EVENTS + ")", saw("preview ") && !saw("preview " + s.sound) && !s.sound.contains(","));
+			report("the speaker only plays (" + EVENTS + ")", saw("preview ") && !saw("preview " + s.sound) && s.sound.equals(sound[0]));
 		});
 		shot("listen");
-		mouse("Sounds", "click", 0.92, 0.25, 0, 0);
-		step(8, () -> report("+ adds to the mix (" + ChsConfig.get().category(HitCategory.BIG_FALL).sound + ")", ChsConfig.get().category(HitCategory.BIG_FALL).sound.contains(",")));
+		mouse("Sounds/3", "click", 0.92, 0.14, 0, 0);
+		step(8, () -> report("+ adds to the mix (" + ChsConfig.get().category(HitCategory.BIG_FALL).sound + ")", ChsConfig.get().category(HitCategory.BIG_FALL).sound.startsWith(sound[0] + ",")));
 		shot("mix");
+
+		mouse("Pages/Adjust", "click", 0.5, 0.5, 0, 0);
+		shot("adjust");
 		step(1, EVENTS::clear);
-		mouse("Volume", "drag", 0.9, 0.5, 0.5, 0.5);
+		mouse("Volume", "drag", 0.95, 0.75, 0.5, 0.75);
 		step(12, () -> {
 			float v = ChsConfig.get().category(HitCategory.BIG_FALL).volume;
 			report("slider can be dragged (volume " + v + ")", v > 0.2f && v < 0.8f);
 			report("the sound plays after a slider moved", saw("preview "));
 		});
-		mouse("Back to the default sound and volume", "click", 0.5, 0.5, 0, 0);
+		mouse("Reset", "click", 0.5, 0.5, 0, 0);
 		step(6, () -> {
 			CategorySettings s = ChsConfig.get().category(HitCategory.BIG_FALL);
 			report("reset", s.volume == 1 && !s.enabled && s.sound.equals("customhitsounds:thud"));
 		});
 		shot("vanilla_sound");
-		mouse("Sweep", "click", 0.88, 0.5, 0, 0);
-		step(6, () -> report("switch in the list", ChsConfig.get().category(HitCategory.SWEEP).enabled));
+		mouse("Sweep", "click", 0.82, 0.3, 0, 0);
+		step(6, () -> report("switch on a tile", ChsConfig.get().category(HitCategory.SWEEP).enabled));
 
-		mouse("Critical hit", "click", 0.3, 0.5, 0, 0);
-		mouse("Group", "click", 0.5, 0.5, 0, 0);
-		shot("groups");
-		mouse("Arcade", "click", 0.5, 0.5, 0, 0);
+		mouse("Critical hit", "click", 0.3, 0.7, 0, 0);
+		mouse("Pages/Sounds", "click", 0.5, 0.5, 0, 0);
+		mouse("Groups/Arcade", "click", 0.5, 0.5, 0, 0);
+		still();
+		step(10, () -> report("groups (" + GuiProbe.sound(Compat.currentScreen(), 0) + ")", SoundLibrary.find(GuiProbe.sound(Compat.currentScreen(), 0)).group() == SoundLibrary.Group.ARCADE));
 		shot("group_arcade");
-		mouse("Group", "click", 0.5, 0.5, 0, 0);
-		mouse("All sounds", "click", 0.5, 0.5, 0, 0);
+		mouse("Groups/All", "click", 0.5, 0.5, 0, 0);
 		mouse("Search", "click", 0.5, 0.5, 0, 0);
+		step(1, () -> {
+			patience = 100;
+			until = () -> GuiProbe.typing(Compat.currentScreen(), "Search");
+		});
 		step(4, () -> request("KEYS anvil"));
 		step(8, () -> report("typing in the search field (" + GuiProbe.text(Compat.currentScreen(), "Search") + ")", "anvil".equals(GuiProbe.text(Compat.currentScreen(), "Search"))));
+		step(20, () -> {
+		});
 		shot("search");
-		mouse("Clear search", "click", 0.5, 0.5, 0, 0);
+		mouse("Search", "click", 0.92, 0.5, 0, 0);
 		step(4, () -> {
 			report("search can be emptied", "".equals(GuiProbe.text(Compat.currentScreen(), "Search")));
 			ownFile();
 		});
 		step(30, () -> report("a new file in the folder shows up by itself", SoundLibrary.all().stream().anyMatch(e -> e.spec().equals("file:my_test_hit"))));
 
-		mouse("Options for the whole mod", "click", 0.5, 0.5, 0, 0);
-		mouse("Only my hits", "click", 0.95, 0.5, 0, 0);
+		mouse("Pages/Options", "click", 0.5, 0.5, 0, 0);
+		mouse("Only my hits", "click", 0.9, 0.5, 0, 0);
 		step(6, () -> report("switch on the options page", ChsConfig.get().onlyMyHits));
 		shot("options");
-		mouse("Custom sounds", "click", 0.5, 0.5, 0, 0);
+		mouse("Custom sounds", "click", 0.8, 0.5, 0, 0);
 		step(6, () -> report("mod switch", !ChsConfig.get().enabled));
 		step(1, () -> {
 			ChsConfig.get().enabled = true;
 			ChsConfig.get().onlyMyHits = false;
 			ChsConfig.save();
 		});
-		mouse("Done", "click", 0.5, 0.5, 0, 0);
-		step(6, () -> report("Done closes the screen", !(Compat.currentScreen() instanceof ChsConfigScreen)));
+		mouse("Save and close", "click", 0.5, 0.5, 0, 0);
+		step(6, () -> report("the cross closes the screen", !(Compat.currentScreen() instanceof ChsConfigScreen)));
+	}
+
+	/** Waits until the cards do not move any more. */
+	private static void still() {
+		step(12, () -> {
+			patience = 100;
+			until = () -> !GuiProbe.moving(Compat.currentScreen(), "Sounds");
+		});
 	}
 
 	private static void mouse(String widget, String action, double x1, double y1, double x2, double y2) {
 		step(8, () -> {
-			int[] box = GuiProbe.find(Compat.currentScreen(), widget);
+			double[] box = GuiProbe.find(Compat.currentScreen(), widget);
 			if (box == null) {
 				report("found " + widget, false);
 				return;

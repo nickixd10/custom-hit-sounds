@@ -62,4 +62,15 @@ public final class Compat {
 	public static WeighedSoundEvents soundEvent(Identifier location) {
 		return new WeighedSoundEvents(location, null);
 	}
+
+	/** The mouse in GUI coordinates, more exact than the whole numbers that screens get. */
+	public static double mouseX() {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.mouseHandler.xpos() * mc.getWindow().getGuiScaledWidth() / Math.max(1, mc.getWindow().getScreenWidth());
+	}
+
+	public static double mouseY() {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.mouseHandler.ypos() * mc.getWindow().getGuiScaledHeight() / Math.max(1, mc.getWindow().getScreenHeight());
+	}
 }

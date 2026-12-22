@@ -5,7 +5,7 @@ Change your **hit, crit and fall sounds** to anything you want. Like a hit-sound
 ## Features
 - **Hit 1, Hit 2, Hit 3** and the **1.8 hit sound** (from Minecraft itself), at the top of the list
 - **More than 120 built-in sounds** in groups: clicks, bells, punches, metal, arcade, funny, bass, magic and falls
-- See the **waveform** of every sound, listen first, then click to pick
+- **A picture for every sound**, on a glossy purple glass screen. Listen first and see its waveform
 - **Any game sound**: search all sounds of Minecraft, for example the mace smash sound as your crit sound
 - **Your own sounds**: drop `.ogg` files in `config/customhitsounds/sounds/`, no resource pack needed
 - Volume, pitch and random pitch per hit. Press + to mix several sounds: one plays at random each hit.
@@ -18,7 +18,7 @@ Change your **hit, crit and fall sounds** to anything you want. Like a hit-sound
 Critical hit · Strong hit · Sprint (knockback) hit · Sweep · Weak hit · No-damage hit · Small fall · Big fall · Player hurt (optional)
 
 ## How to use
-Type **`/chs`** to open the settings, or use the Configure button in Mod Menu. Pick a hit on the left, then a sound on the right: search the list, listen with the arrow and click to pick.
+Type **`/chs`** to open the settings, or use the Configure button in Mod Menu. Pick a hit at the top, then click the picture of a sound. On the Adjust page you change its volume and pitch.
 
 Commands: `/chs set crit customhitsounds:bell`, `/chs set crit minecraft:item.mace.smash_ground`, `/chs set crit file:mysound`, `/chs volume crit 0.8`, `/chs folder`, `/chs reload`, `/chs help`.
 

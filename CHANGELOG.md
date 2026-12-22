@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.0
+- New look: glossy purple glass, over the whole screen
+- Every sound has its own picture now: 171 pictures, all made for this mod
+- The chosen sound is shown big at the top, with a play button and its waveform
+- Choose a sound from a grid of cards, with groups and search
+- Volume, pitch and the sounds of a mix are on their own page (Adjust), the switches on another (Options)
+- Smooth text and icons at every GUI scale
+- Fixed: after a lag spike the custom crit sound could play over a mace smash
+
 ## 2.0.0
 - Completely new settings screen in purple: all hits and falls on the left, the sounds on the right, everything in one window
 - 99 new sounds (127 in total), in groups: Clicks, Bells, Punches, Metal, Arcade, Funny, Bass, Magic and Falls
