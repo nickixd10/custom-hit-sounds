@@ -1,5 +1,10 @@
 // Shared build logic for every Minecraft target in versions/<mc>/.
-// Common code lives in src/main, version-specific overrides in versions/<mc>/src/main.
+//
+// Where the code of one jar comes from (a later layer replaces a file with the same path):
+//   1. src/main/java                     code shared by every version
+//   2. variants/<name>/java              code shared by a group of versions, listed in
+//                                        shared_variants= in versions/<mc>/gradle.properties
+//   3. versions/<mc>/src/main/java       code for that one version only
 
 subprojects {
 	def obfuscated = project.property('obfuscated').toBoolean()
@@ -27,18 +32,24 @@ subprojects {
 		}
 	}
 
-	// Shared code lives in <root>/src/main. It is copied into the build folder first, so that:
-	//  - a file in versions/<mc>/src/main/java replaces the shared file with the same path;
-	//  - Minecraft versions before 1.21.11 (where Mojang called Identifier "ResourceLocation")
-	//    get that name swapped in. Set identifier_class=ResourceLocation in their gradle.properties.
+	// Minecraft versions before 1.21.11 call Identifier "ResourceLocation": set
+	// identifier_class=ResourceLocation in their gradle.properties and the name is swapped in
+	// for the shared code.
 	def idClass = project.findProperty('identifier_class') ?: 'Identifier'
+	def variants = (project.findProperty('shared_variants') ?: '').split(',')*.trim().findAll { it }
+	def layers = [rootProject.file('src/main/java')] + variants.collect { rootProject.file("variants/${it}/java") }
+	layers.each { if (!it.directory) throw new GradleException("Missing shared code folder ${it}") }
 	def versionJava = project.file('src/main/java')
 	def preprocess = tasks.register('preprocessSharedSources', Sync) {
 		inputs.property 'identifierClass', idClass
-		from(rootProject.file('src/main/java')) {
-			exclude { el -> !el.directory && new File(versionJava, el.relativePath.pathString).exists() }
-			if (idClass != 'Identifier') {
-				filter { String line -> line.replaceAll(/\bIdentifier\b/, idClass) }
+		inputs.property 'variants', variants.join(',')
+		layers.eachWithIndex { dir, i ->
+			def later = layers.drop(i + 1) + [versionJava]
+			from(dir) {
+				exclude { el -> !el.directory && later.any { new File(it, el.relativePath.pathString).exists() } }
+				if (idClass != 'Identifier') {
+					filter { String line -> line.replaceAll(/\bIdentifier\b/, idClass) }
+				}
 			}
 		}
 		into layout.buildDirectory.dir('preprocessed/main/java')
@@ -89,6 +100,8 @@ subprojects {
 		}
 	}
 
+	def selfTest = System.getenv('CHS_SELFTEST') == '1'
+
 	loom {
 		mods {
 			customhitsounds {
@@ -97,8 +110,22 @@ subprojects {
 		}
 		runs {
 			client {
-				runDir = "../../run"
+				runDir = selfTest ? "../../run/selftest-${mc}" : "../../run"
 			}
+		}
+	}
+
+	// In-game self test (see SelfTest.java): CHS_SELFTEST=1 ./gradlew :<mc>:runClient
+	// CHS_DISPLAYS="26.3=:91 1.20.1=:92" gives versions that run at the same time their own screen.
+	def display = (System.getenv('CHS_DISPLAYS') ?: '').split(' ').collect { it.split('=') }.find { it[0] == project.name }
+	tasks.matching { it.name in ['runClient', 'runClientGameTest'] }.configureEach {
+		if (display) environment 'DISPLAY', display[1]
+	}
+	if (selfTest) {
+		tasks.matching { it.name == 'runClient' }.configureEach {
+			args '--width', '1280', '--height', '960'
+			environment 'CHS_VERSION', mc
+			environment 'ALSOFT_CONF', rootProject.file('tools/alsoft-wave.conf').absolutePath
 		}
 	}
 

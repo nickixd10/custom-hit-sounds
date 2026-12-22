@@ -134,12 +134,12 @@ public final class ChsCommands {
 
 	private static int list(CommandContext<FabricClientCommandSource> ctx) {
 		ChsConfig c = ChsConfig.get();
-		ctx.getSource().sendFeedback(Component.literal("Custom Hit Sounds: " + (c.enabled ? "ON" : "OFF")).withStyle(ChatFormatting.GOLD));
+		ctx.getSource().sendFeedback(Component.literal("Custom Hit Sounds: " + (c.enabled ? "ON" : "OFF")).withStyle(ChatFormatting.LIGHT_PURPLE));
 		for (HitCategory cat : HitCategory.values()) {
 			CategorySettings s = c.category(cat);
 			ctx.getSource().sendFeedback(Component.literal(" " + cat.id + ": ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal(s.enabled ? SoundLibrary.describe(s.sound) : "vanilla")
-					.withStyle(s.enabled ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY))
+					.withStyle(s.enabled ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.DARK_GRAY))
 				.append(Component.literal(s.enabled ? String.format(Locale.ROOT, "  (vol %.2f, pitch %.2f)", s.volume, s.pitch) : "")
 					.withStyle(ChatFormatting.DARK_GRAY)));
 		}
@@ -147,9 +147,9 @@ public final class ChsCommands {
 	}
 
 	private static int sounds(CommandContext<FabricClientCommandSource> ctx) {
-		ctx.getSource().sendFeedback(Component.literal("Available sounds (or type any sound id):").withStyle(ChatFormatting.GOLD));
+		ctx.getSource().sendFeedback(Component.literal("Available sounds (or type any sound id):").withStyle(ChatFormatting.LIGHT_PURPLE));
 		for (SoundLibrary.Entry e : SoundLibrary.all()) {
-			ctx.getSource().sendFeedback(Component.literal(" " + e.spec()).withStyle(ChatFormatting.AQUA)
+			ctx.getSource().sendFeedback(Component.literal(" " + e.spec()).withStyle(ChatFormatting.LIGHT_PURPLE)
 				.append(Component.literal("  " + e.name()).withStyle(ChatFormatting.GRAY)));
 		}
 		return 1;
@@ -189,12 +189,12 @@ public final class ChsCommands {
 	}
 
 	private static void ok(CommandContext<FabricClientCommandSource> ctx, String msg) {
-		ctx.getSource().sendFeedback(Component.literal("[Custom Hit Sounds] ").withStyle(ChatFormatting.GOLD)
+		ctx.getSource().sendFeedback(Component.literal("[Custom Hit Sounds] ").withStyle(ChatFormatting.LIGHT_PURPLE)
 			.append(Component.literal(msg).withStyle(ChatFormatting.WHITE)));
 	}
 
 	private static void warn(CommandContext<FabricClientCommandSource> ctx, String msg) {
-		ctx.getSource().sendFeedback(Component.literal("[Custom Hit Sounds] ").withStyle(ChatFormatting.GOLD)
+		ctx.getSource().sendFeedback(Component.literal("[Custom Hit Sounds] ").withStyle(ChatFormatting.LIGHT_PURPLE)
 			.append(Component.literal(msg).withStyle(ChatFormatting.RED)));
 	}
 }

@@ -3,7 +3,6 @@ package com.customhitsounds.test;
 import com.customhitsounds.config.ChsConfig;
 import com.customhitsounds.compat.Compat;
 import com.customhitsounds.gui.ChsConfigScreen;
-import com.customhitsounds.gui.SoundPickerScreen;
 import com.customhitsounds.sound.HitCategory;
 import com.customhitsounds.sound.SoundRouter;
 import com.customhitsounds.sound.UserSounds;
@@ -134,11 +133,11 @@ public class ChsClientGameTest implements FabricClientGameTest {
 
 			// Screenshot of the config screen (for checking the layout)
 			ctx.runOnClient(mc -> ChsConfig.load());
-			ctx.setScreen(() -> new ChsConfigScreen(null));
+			ctx.setScreen(() -> ChsConfigScreen.on(null, HitCategory.CRIT));
 			ctx.waitTicks(5);
 			ctx.takeScreenshot("customhitsounds-config");
 
-			// 10) new sounds exist, and the sound picker list opens
+			// 10) new sounds exist, and the settings screen is open
 			ctx.runOnClient(mc -> {
 				for (String id : new String[]{"hit", "hit1", "hit2", "hit3", "classic_hit", "classic_hit1", "classic_hit2", "classic_hit3"}) {
 					if (mc.getSoundManager().getSoundEvent(Compat.id("customhitsounds", id)) == null) throw new AssertionError("sound event missing: " + id);
@@ -148,13 +147,13 @@ public class ChsClientGameTest implements FabricClientGameTest {
 				}
 				System.out.println("[CHS-TEST] PASS new sounds and 1.8 sound files found");
 			});
-			ctx.setScreen(() -> new SoundPickerScreen(new ChsConfigScreen(null), HitCategory.CRIT));
-			ctx.waitTicks(5);
 			ctx.runOnClient(mc -> {
-				if (!(Compat.currentScreen() instanceof SoundPickerScreen)) throw new AssertionError("sound picker did not open");
-				System.out.println("[CHS-TEST] PASS sound picker opens");
+				if (!(Compat.currentScreen() instanceof ChsConfigScreen)) throw new AssertionError("settings screen did not open");
+				System.out.println("[CHS-TEST] PASS settings screen opens in a world");
 			});
-			ctx.takeScreenshot("customhitsounds-picker");
+			ctx.setScreen(() -> ChsConfigScreen.on(null, null));
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("customhitsounds-options");
 			ctx.setScreen(() -> null);
 		}
 		SoundRouter.debugListener = null;

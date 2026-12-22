@@ -1,199 +1,165 @@
 package com.customhitsounds.gui;
 
-import com.customhitsounds.CustomHitSounds;
 import com.customhitsounds.compat.Compat;
 import com.customhitsounds.config.CategorySettings;
 import com.customhitsounds.config.ChsConfig;
+import com.customhitsounds.render.Painter;
 import com.customhitsounds.sound.HitCategory;
 import com.customhitsounds.sound.SoundLibrary;
 import com.customhitsounds.sound.SoundRouter;
 import com.customhitsounds.sound.UserSounds;
-import java.util.List;
-import java.util.Locale;
-import java.util.function.Consumer;
-import java.util.function.DoubleFunction;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.components.AbstractSliderButton;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * Settings screen. Built only from vanilla widgets (no custom rendering), so it works the same on every
- * supported Minecraft version.
+ * The settings screen: the hits and falls on the left, everything about the selected one on the
+ * right ({@link SoundsPage}), or the settings for the whole mod ({@link OptionsPage}).
  */
 public class ChsConfigScreen extends ScreenBase {
-	private static final int ROW = 22;
-	private static int selectedCategory = 0;
+	/** Height of the title strip. */
+	private static final int TITLE = 17;
+	private static final int PAD = 6;
+	private static final long MESSAGE_MS = 3000;
+
+	// remembered while the game runs
+	private static HitCategory selected = HitCategory.CRIT;
+	private static boolean options;
 
 	private final Screen parent;
-	private EditBox soundBox;
+	private String message = "";
+	private long messageTime;
+	/** What the thing under the mouse does; shown in the title strip for one frame. */
+	private String hint;
+	private int previewIn = -1;
+	private int ticks;
 
 	public ChsConfigScreen(Screen parent) {
 		super(Component.literal("Custom Hit Sounds"));
 		this.parent = parent;
 	}
 
-	private HitCategory category() {
-		HitCategory[] all = HitCategory.values();
-		selectedCategory = Math.floorMod(selectedCategory, all.length);
-		return all[selectedCategory];
+	/** Opens the screen on one of the hits, or on the options (null). */
+	public static ChsConfigScreen on(Screen parent, HitCategory category) {
+		options = category == null;
+		if (category != null) selected = category;
+		SoundsPage.showSelected();
+		return new ChsConfigScreen(parent);
 	}
 
-	private CategorySettings settings() {
-		return ChsConfig.get().category(category());
+	static HitCategory category() {
+		return selected;
+	}
+
+	static CategorySettings settings() {
+		return ChsConfig.get().category(selected);
 	}
 
 	@Override
 	protected void init() {
-		ChsConfig config = ChsConfig.get();
-		HitCategory cat = category();
-		CategorySettings s = settings();
+		int w = Math.min(this.width - 8, 440), h = Math.min(this.height - 8, 280);
+		int x = (this.width - w) / 2, y = (this.height - h) / 2;
+		add(new Picture(x, y, w, h, p -> paintWindow(p, x, y, w, h)));
 
-		int w = 310;
-		int left = this.width / 2 - w / 2;
-		int half = (w - 10) / 2;
-		int total = 12 + 24 + 5 * ROW + 4 + 3 * ROW + 4 + 20;
-		int y = Math.max(0, (this.height - total) / 2);
+		int bx = x + w - 5 - 13;
+		add(FlatButton.icon(bx, y + 3, 13, Icon.CLOSE, "Save and close", this::onClose));
+		add(new PowerSwitch(bx - 24, y + 4));
 
-		Component title = Component.literal("Custom Hit Sounds").withStyle(ChatFormatting.BOLD);
-		int titleWidth = this.font.width(title);
-		addRenderableWidget(new StringWidget(this.width / 2 - titleWidth / 2, y + 1, titleWidth, 10, title, this.font));
-		y += 12;
+		int left = w >= 400 ? 138 : 112;
+		int cx = x + PAD + 1, cy = y + TITLE + PAD, ch = h - TITLE - PAD * 2 - 1;
+		HitCategory[] all = HitCategory.values();
+		int row = Math.min(26, (ch - 20) / all.length);
+		for (HitCategory c : all) add(new EventRow(cx, cy + c.ordinal() * row, left, row, c));
+		int by = cy + ch - 16;
+		add(FlatButton.icon(cx, by, 16, Icon.GEAR, "Options for the whole mod", () -> {
+			options = !options;
+			refresh();
+		}).on(() -> options));
+		add(FlatButton.icon(cx + 18, by, 16, Icon.FOLDER, "Open the folder for your own .ogg files", () -> Compat.openFolder(UserSounds.folder())));
+		add(FlatButton.text(cx + 36, by, left - 36, 16, "Done", this::onClose).on(() -> true));
 
-		// --- category selector -------------------------------------------------------------
-		addRenderableWidget(Button.builder(Component.literal("<"), b -> { selectedCategory--; rebuildWidgets(); })
-			.bounds(left, y, 20, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("Sound: ").append(Component.literal(cat.displayName).withStyle(ChatFormatting.YELLOW))
-				.append(Component.literal("  (" + (selectedCategory + 1) + "/" + HitCategory.values().length + ")").withStyle(ChatFormatting.GRAY)),
-				b -> { selectedCategory++; rebuildWidgets(); })
-			.bounds(left + 24, y, w - 48, 20)
-			.tooltip(Tooltip.create(Component.literal(tooltipFor(cat))))
-			.build());
-		addRenderableWidget(Button.builder(Component.literal(">"), b -> { selectedCategory++; rebuildWidgets(); })
-			.bounds(left + w - 20, y, 20, 20).build());
-		y += ROW + 2;
-
-		// --- per category settings ---------------------------------------------------------
-		addRenderableWidget(toggle(left, y, half, "Replace", s.enabled,
-			"Turn off to hear the normal Minecraft sound for this category.", v -> s.enabled = v));
-		addRenderableWidget(toggle(left + half + 10, y, half, "Keep vanilla sound", s.keepVanillaSound,
-			"Play the normal Minecraft sound as well as the custom one.", v -> s.keepVanillaSound = v));
-		y += ROW;
-
-		addRenderableWidget(Button.builder(Component.literal("<"), b -> cycleSound(-1)).bounds(left, y, 20, 20).build());
-		addRenderableWidget(Button.builder(Component.literal(SoundLibrary.describe(s.sound)).withStyle(ChatFormatting.AQUA)
-				.append(Component.literal("  ▼").withStyle(ChatFormatting.GRAY)), b -> Compat.setScreen(new SoundPickerScreen(this, category())))
-			.bounds(left + 24, y, w - 24 - 24 - 64, 20)
-			.tooltip(Tooltip.create(Component.literal("Click to see all sounds in a list (with search).\n< > steps through them one by one.\nOr type any sound id in the box below.")))
-			.build());
-		addRenderableWidget(Button.builder(Component.literal(">"), b -> cycleSound(1)).bounds(left + w - 20 - 64 - 4, y, 20, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("▶ Test"), b -> SoundRouter.preview(settings()))
-			.bounds(left + w - 64, y, 64, 20).build());
-		y += ROW;
-
-		soundBox = new EditBox(this.font, left + 1, y + 1, w - 64 - 6, 18, Component.literal("Sound id"));
-		soundBox.setMaxLength(512);
-		soundBox.setValue(s.sound);
-		soundBox.setTooltip(Tooltip.create(Component.literal(
-			"Examples:\n customhitsounds:ding\n minecraft:item.mace.smash_ground\n file:myhit  (config/customhitsounds/sounds/myhit.ogg)\n ding,pop,bell  (random)\n none  (mute)")));
-		addRenderableWidget(soundBox);
-		addRenderableWidget(Button.builder(Component.literal("Apply"), b -> applySoundBox())
-			.bounds(left + w - 64, y, 64, 20).build());
-		y += ROW;
-
-		addRenderableWidget(new Slider(left, y, half, "Volume", s.volume, 0f, 1f, v -> String.format(Locale.ROOT, "%d%%", Math.round(v * 100)), v -> s.volume = v));
-		addRenderableWidget(new Slider(left + half + 10, y, half, "Pitch", s.pitch, 0.5f, 2f, v -> String.format(Locale.ROOT, "%.2f", v), v -> s.pitch = v));
-		y += ROW;
-		addRenderableWidget(new Slider(left, y, half, "Pitch variation", s.pitchVariation, 0f, 0.5f, v -> String.format(Locale.ROOT, "±%.2f", v), v -> s.pitchVariation = v));
-		addRenderableWidget(Button.builder(Component.literal("Reset this sound"), b -> {
-				config.categories.put(cat.id, ChsConfig.defaultFor(cat));
-				ChsConfig.save();
-				rebuildWidgets();
-			}).bounds(left + half + 10, y, half, 20).build());
-		y += ROW + 4;
-
-		// --- global settings ---------------------------------------------------------------
-		addRenderableWidget(toggle(left, y, half, "Whole mod", config.enabled, "Master switch for the whole mod (all categories).", v -> config.enabled = v));
-		addRenderableWidget(toggle(left + half + 10, y, half, "Ignore mace hits", config.ignoreMaceHits,
-			"Keep the normal sounds when someone lands a mace smash attack.", v -> config.ignoreMaceHits = v));
-		y += ROW;
-		addRenderableWidget(toggle(left, y, half, "Only my hits", config.onlyMyHits,
-			"Only change hit sounds for attacks YOU make.", v -> config.onlyMyHits = v));
-		addRenderableWidget(toggle(left + half + 10, y, half, "Only my falls", config.onlyMyFalls,
-			"Only change fall sounds when YOU fall.", v -> config.onlyMyFalls = v));
-		y += ROW;
-		addRenderableWidget(toggle(left, y, half, "Mob falls", config.replaceMobFalls,
-			"Also change fall sounds of mobs, not only players.", v -> config.replaceMobFalls = v));
-		addRenderableWidget(toggle(left + half + 10, y, half, "Play at my ears", config.playAtMyPosition,
-			"Play custom sounds right at you at full volume, instead of where the hit happened.", v -> config.playAtMyPosition = v));
-		y += ROW + 4;
-
-		int third = (w - 8) / 3;
-		addRenderableWidget(Button.builder(Component.literal("Sounds folder"), b -> Compat.openFolder(UserSounds.folder()))
-			.bounds(left, y, third, 20)
-			.tooltip(Tooltip.create(Component.literal("Put your own .ogg files here, then press Reload.")))
-			.build());
-		addRenderableWidget(Button.builder(Component.literal("Reload"), b -> {
-				ChsConfig.save();
-				UserSounds.reload();
-				rebuildWidgets();
-			}).bounds(left + third + 4, y, third, 20)
-			.tooltip(Tooltip.create(Component.literal("Re-scan the sounds folder (" + UserSounds.names().size() + " file(s) found).")))
-			.build());
-		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
-			.bounds(left + 2 * (third + 4), y, w - 2 * (third + 4), 20).build());
+		int rx = cx + left + 7, rw = x + w - PAD - 1 - rx;
+		if (options) OptionsPage.build(this, rx, cy, rw, ch);
+		else SoundsPage.build(this, rx, cy, rw, ch);
 	}
 
-	private static String tooltipFor(HitCategory cat) {
-		String sounds = String.join(", ", cat.playerSounds);
-		if (!cat.mobSounds.isEmpty()) sounds += ", " + String.join(", ", cat.mobSounds);
-		return "Click to switch category.\nReplaces: " + sounds;
+	private void paintWindow(Painter p, int x, int y, int w, int h) {
+		Theme.window(p, x, y, w, h);
+		Theme.strip(p, x + 2, y + 2, w - 50, TITLE - 2, Theme.AMETHYST_LO);
+		p.fill(x + 2, y + TITLE, x + w - 2, y + TITLE + 1, Theme.INK);
+		boolean showMessage = System.currentTimeMillis() - messageTime < MESSAGE_MS;
+		String text = hint != null ? hint : showMessage ? message : "Custom Hit Sounds";
+		p.text(Theme.fit(p, text, w - 56), x + 8, y + 6, hint != null || showMessage ? Theme.BLUSH : 0xFFFFFFFF);
+		hint = null;
 	}
 
-	private void cycleSound(int dir) {
-		List<SoundLibrary.Entry> all = SoundLibrary.all();
+	// ------------------------------------------------------------------ used by the pages
+
+	<T extends AbstractWidget> T add(T widget) {
+		return addRenderableWidget(widget);
+	}
+
+	/** A text field in the style of the window, with room for an icon at the left. */
+	EditBox field(int x, int y, int w, int icon, String name, String value) {
+		add(new Picture(x, y, w, 14, p -> Theme.well(p, x, y, w, 14)));
+		EditBox box = new EditBox(this.font, x + 4 + icon, y + 3, w - 8 - icon, 10, Component.literal(name));
+		box.setBordered(false);
+		box.setMaxLength(256);
+		box.setTextColor(Theme.TEXT);
+		box.setValue(value);
+		return add(box);
+	}
+
+	void refresh() {
+		rebuildWidgets();
+	}
+
+	void focus(GuiEventListener widget) {
+		setFocused(widget);
+	}
+
+	/** Shows a short text in the title strip for a moment. */
+	void say(String text) {
+		message = text;
+		messageTime = System.currentTimeMillis();
+	}
+
+	/** Shows a text in the title strip as long as this is called every frame. */
+	void hint(String text) {
+		hint = text;
+	}
+
+	/** Plays the selected sound as soon as the sliders stop moving. */
+	void previewSoon() {
+		previewIn = 5;
+	}
+
+	/** Plays what this hit sounds like now: the custom sound, or the one of Minecraft. */
+	static void play() {
 		CategorySettings s = settings();
-		int index = -1;
-		for (int i = 0; i < all.size(); i++) {
-			if (all.get(i).spec().equalsIgnoreCase(s.sound.trim())) index = i;
+		SoundRouter.preview(s.enabled ? s : new CategorySettings(true, vanillaSound(), 1, 1, 0));
+	}
+
+	static String vanillaSound() {
+		return "minecraft:" + selected.playerSounds.get(0);
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (previewIn >= 0 && previewIn-- == 0) {
+			ChsConfig.save();
+			play();
 		}
-		index = index < 0 ? 0 : Math.floorMod(index + dir, all.size());
-		s.sound = all.get(index).spec();
-		s.enabled = true;
-		ChsConfig.save();
-		rebuildWidgets();
-		SoundRouter.preview(s);
-	}
-
-	private void applySoundBox() {
-		CategorySettings s = settings();
-		s.sound = soundBox.getValue().trim().isEmpty() ? "none" : soundBox.getValue().trim();
-		s.enabled = true;
-		ChsConfig.save();
-		rebuildWidgets();
-		SoundRouter.preview(s);
-	}
-
-	private Button toggle(int x, int y, int width, String label, boolean initial, String tooltip, Consumer<Boolean> setter) {
-		boolean[] state = {initial};
-		return Button.builder(toggleText(label, initial), b -> {
-				state[0] = !state[0];
-				setter.accept(state[0]);
-				b.setMessage(toggleText(label, state[0]));
-				ChsConfig.save();
-			}).bounds(x, y, width, 20)
-			.tooltip(Tooltip.create(Component.literal(tooltip)))
-			.build();
-	}
-
-	private static Component toggleText(String label, boolean on) {
-		return Component.literal(label + ": ").append(on
-			? Component.literal("ON").withStyle(ChatFormatting.GREEN)
-			: Component.literal("OFF").withStyle(ChatFormatting.RED));
+		// new files in the folder show up by themselves
+		if (++ticks % 20 == 0 && UserSounds.reloadIfChanged()) {
+			int n = UserSounds.names().size();
+			say(n == 1 ? "1 sound in your folder" : n + " sounds in your folder");
+			refresh();
+		}
 	}
 
 	@Override
@@ -207,36 +173,107 @@ public class ChsConfigScreen extends ScreenBase {
 		Compat.setScreen(parent);
 	}
 
-	/** Slider from min to max that writes its value straight into the config. */
-	private static final class Slider extends AbstractSliderButton {
-		private final String label;
-		private final float min;
-		private final float max;
-		private final DoubleFunction<String> format;
-		private final Consumer<Float> setter;
+	// ------------------------------------------------------------------ widgets of the frame
 
-		Slider(int x, int y, int width, String label, float value, float min, float max, DoubleFunction<String> format, Consumer<Float> setter) {
-			super(x, y, width, 20, Component.empty(), (value - min) / (max - min));
-			this.label = label;
-			this.min = min;
-			this.max = max;
-			this.format = format;
-			this.setter = setter;
-			updateMessage();
+	private static Icon icon(HitCategory c) {
+		return switch (c) {
+			case CRIT -> Icon.CRIT;
+			case STRONG -> Icon.STRONG;
+			case KNOCKBACK -> Icon.SPRINT;
+			case SWEEP -> Icon.SWEEP;
+			case WEAK -> Icon.WEAK;
+			case NO_DAMAGE -> Icon.NO_DAMAGE;
+			case PLAYER_HURT -> Icon.HURT;
+			case SMALL_FALL -> Icon.SMALL_FALL;
+			case BIG_FALL -> Icon.BIG_FALL;
+		};
+	}
+
+	/** One hit or fall: icon, name, its sound, and a switch. */
+	private final class EventRow extends CanvasButton {
+		private final HitCategory target;
+		private float knob;
+
+		EventRow(int x, int y, int w, int h, HitCategory target) {
+			super(x, y, w, h, Component.literal(target.shortName));
+			this.target = target;
+			this.knob = ChsConfig.get().category(target).enabled ? 1 : 0;
 		}
 
-		private float current() {
-			return (float) (min + (max - min) * this.value);
+		private int switchX() {
+			return getX() + getWidth() - SwitchRow.SWITCH_W - 4;
 		}
 
 		@Override
-		protected void updateMessage() {
-			setMessage(Component.literal(label + ": " + format.apply(current())));
+		protected void mouseDown(double mouseX, double mouseY) {
+			if (mouseX < switchX() - 2) {
+				activate();
+				return;
+			}
+			CategorySettings s = ChsConfig.get().category(target);
+			s.enabled = !s.enabled;
+			ChsConfig.save();
+			say(target.shortName + (s.enabled ? ": " + SoundLibrary.describe(s.sound) : ": normal Minecraft sound"));
+			if (target == selected && !options) refresh();
 		}
 
 		@Override
-		protected void applyValue() {
-			setter.accept(current());
+		protected void activate() {
+			if (selected == target && !options) return;
+			options = false;
+			selected = target;
+			SoundsPage.showSelected();
+			refresh();
+		}
+
+		@Override
+		protected void paint(Painter p, int mouseX, int mouseY) {
+			CategorySettings s = ChsConfig.get().category(target);
+			boolean open = selected == target && !options, hot = isHovered(), works = s.enabled && ChsConfig.get().enabled;
+			int x = getX(), y = getY(), w = getWidth(), h = getHeight() - 1;
+			p.fill(x, y, x + w, y + h, open ? Theme.AMETHYST_LO : hot ? Theme.RAISED : Theme.TILE);
+			if (open) {
+				p.fill(x, y, x + w, y + 1, Theme.AMETHYST);
+				p.fill(x, y, x + 2, y + h, Theme.AMETHYST_HI);
+				// points at the page
+				for (int i = 0; i < 4; i++) p.fill(x + w + i, y + h / 2 - 3 + i, x + w + i + 1, y + h / 2 + 4 - i, Theme.AMETHYST_LO);
+			}
+			p.fill(x, y + h - 1, x + w, y + h, open ? Theme.INK : Theme.WELL);
+			icon(target).center(p, x + 3, y, 13, h, works ? Theme.AMETHYST_HI : Theme.FAINT);
+			int room = switchX() - 3 - (x + 19), ty = y + (h - 17) / 2;
+			p.text(Theme.fit(p, target.shortName, room), x + 19, ty, open || hot ? 0xFFFFFFFF : works ? Theme.TEXT : Theme.MUTED);
+			p.text(Theme.fit(p, s.enabled ? SoundLibrary.describe(s.sound) : "Normal", room), x + 19, ty + 9, works && open ? Theme.BLUSH : works || open ? Theme.MUTED : Theme.FAINT, false);
+			knob += ((s.enabled ? 1 : 0) - knob) * 0.35f;
+			boolean onSwitch = hot && mouseX >= switchX() - 2;
+			SwitchRow.paintSwitch(p, switchX(), y + (h - SwitchRow.SWITCH_H) / 2, s.enabled, knob, onSwitch);
+			if (hot) hint(onSwitch ? s.enabled ? "Back to the normal sound" : "Use a custom sound" : target.when);
+			Theme.focus(p, this);
+		}
+	}
+
+	/** Mod on / off. */
+	private final class PowerSwitch extends CanvasButton {
+		private float knob = ChsConfig.get().enabled ? 1 : 0;
+
+		PowerSwitch(int x, int y) {
+			super(x, y, SwitchRow.SWITCH_W, SwitchRow.SWITCH_H, Component.literal("Custom sounds"));
+			setTooltip(Tooltip.create(Component.literal("Turns the whole mod on or off.")));
+		}
+
+		@Override
+		protected void activate() {
+			ChsConfig c = ChsConfig.get();
+			c.enabled = !c.enabled;
+			ChsConfig.save();
+			say(c.enabled ? "Custom sounds are on" : "Custom sounds are off");
+		}
+
+		@Override
+		protected void paint(Painter p, int mouseX, int mouseY) {
+			boolean on = ChsConfig.get().enabled;
+			knob += ((on ? 1 : 0) - knob) * 0.35f;
+			SwitchRow.paintSwitch(p, getX(), getY(), on, knob, isHovered());
+			Theme.focus(p, this);
 		}
 	}
 }

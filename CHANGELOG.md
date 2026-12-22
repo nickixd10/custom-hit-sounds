@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.0
+- Completely new settings screen in purple: all hits and falls on the left, the sounds on the right, everything in one window
+- 99 new sounds (127 in total), in groups: Clicks, Bells, Punches, Metal, Arcade, Funny, Bass, Magic and Falls
+- Every sound shows its waveform, which lights up while it plays
+- Press + to add a sound to a mix: one of them is picked at random for every hit
+- Search through every sound of the game too, not only the ones of the mod
+- New .ogg files in your folder show up by themselves while the screen is open
+- You hear the result right away when you change the volume or pitch
+- Minecraft 26.4 and 26.4.1
+
 ## 1.2.0
 - New sound picker: click the sound name to see every sound in one list, grouped, with search and a ▶ listen button
 - New sounds at the top of the list: Hit 1, Hit 2, Hit 3 (and random), plus the 1.8 hit sound (uses Minecraft's own damage sounds, like in 1.8)

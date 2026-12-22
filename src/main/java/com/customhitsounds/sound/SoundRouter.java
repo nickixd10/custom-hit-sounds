@@ -174,12 +174,34 @@ public final class SoundRouter {
 		playUnchanged(replacement);
 	}
 
-	/** Plays a category's sound at the listener, for the "Test" button and /customhitsounds preview. */
+	/** The sound that was last played as a preview: the menus show how far it is. */
+	public record Preview(String spec, long startNanos, float pitch) {
+		/** Milliseconds of the sound that have been played. */
+		public double millis() {
+			return (System.nanoTime() - startNanos) / 1e6 * pitch;
+		}
+	}
+
+	private static Preview lastPreview = new Preview("", 0, 1);
+	private static SoundInstance previewSound;
+
+	public static Preview lastPreview() {
+		return lastPreview;
+	}
+
+	/** Plays a category's sound at the listener, for the menus and /customhitsounds preview. */
 	public static void preview(CategorySettings settings) {
-		Identifier id = resolve(pick(settings.sound));
+		String spec = pick(settings.sound);
+		Identifier id = resolve(spec);
+		if (previewSound != null) Minecraft.getInstance().getSoundManager().stop(previewSound);
+		previewSound = null;
+		float pitch = pitch(settings);
+		lastPreview = new Preview(spec, System.nanoTime(), pitch);
+		debug("preview " + id);
 		if (id == null) return;
-		playUnchanged(new SimpleSoundInstance(id, SoundSource.MASTER, settings.volume, pitch(settings), RANDOM,
-			false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true));
+		previewSound = new SimpleSoundInstance(id, SoundSource.MASTER, settings.volume, pitch, RANDOM,
+			false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);
+		playUnchanged(previewSound);
 	}
 
 	private static float pitch(CategorySettings s) {
@@ -188,10 +210,8 @@ public final class SoundRouter {
 	}
 
 	private static String pick(String spec) {
-		if (spec == null) return null;
-		if (!spec.contains(",")) return spec.trim();
-		String[] parts = spec.split(",");
-		return parts[RANDOM.nextInt(parts.length)].trim();
+		List<String> parts = SoundLibrary.split(spec);
+		return parts.get(RANDOM.nextInt(parts.size()));
 	}
 
 	/**

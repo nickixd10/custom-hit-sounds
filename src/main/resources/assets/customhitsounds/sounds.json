@@ -200,5 +200,599 @@
       "customhitsounds:soft_land"
     ],
     "subtitle": "subtitles.customhitsounds.fall"
+  },
+  "soft_click": {
+    "sounds": [
+      "customhitsounds:soft_click"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "mouse_click": {
+    "sounds": [
+      "customhitsounds:mouse_click"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "keyboard": {
+    "sounds": [
+      "customhitsounds:keyboard"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "snap": {
+    "sounds": [
+      "customhitsounds:snap"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "wood_block": {
+    "sounds": [
+      "customhitsounds:wood_block"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "clave": {
+    "sounds": [
+      "customhitsounds:clave"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "pebble": {
+    "sounds": [
+      "customhitsounds:pebble"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "cork": {
+    "sounds": [
+      "customhitsounds:cork"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "ratchet": {
+    "sounds": [
+      "customhitsounds:ratchet"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "camera": {
+    "sounds": [
+      "customhitsounds:camera"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "chime": {
+    "sounds": [
+      "customhitsounds:chime"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "triangle": {
+    "sounds": [
+      "customhitsounds:triangle"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "marimba": {
+    "sounds": [
+      "customhitsounds:marimba"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "kalimba": {
+    "sounds": [
+      "customhitsounds:kalimba"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "music_box": {
+    "sounds": [
+      "customhitsounds:music_box"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "crystal": {
+    "sounds": [
+      "customhitsounds:crystal"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "ping": {
+    "sounds": [
+      "customhitsounds:ping"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "doorbell": {
+    "sounds": [
+      "customhitsounds:doorbell"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "arpeggio": {
+    "sounds": [
+      "customhitsounds:arpeggio"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "sparkle": {
+    "sounds": [
+      "customhitsounds:sparkle"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "harp": {
+    "sounds": [
+      "customhitsounds:harp"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "wind_chime": {
+    "sounds": [
+      "customhitsounds:wind_chime"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "desk_bell": {
+    "sounds": [
+      "customhitsounds:desk_bell"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "cowbell": {
+    "sounds": [
+      "customhitsounds:cowbell"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "sonar_ping": {
+    "sounds": [
+      "customhitsounds:sonar_ping"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "two_tone": {
+    "sounds": [
+      "customhitsounds:two_tone"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "jab": {
+    "sounds": [
+      "customhitsounds:jab"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "uppercut": {
+    "sounds": [
+      "customhitsounds:uppercut"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "body_blow": {
+    "sounds": [
+      "customhitsounds:body_blow"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "karate_chop": {
+    "sounds": [
+      "customhitsounds:karate_chop"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "whip": {
+    "sounds": [
+      "customhitsounds:whip"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "kick_drum": {
+    "sounds": [
+      "customhitsounds:kick_drum"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "clap": {
+    "sounds": [
+      "customhitsounds:clap"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "knockout": {
+    "sounds": [
+      "customhitsounds:knockout"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "bone_crack": {
+    "sounds": [
+      "customhitsounds:bone_crack"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "axe_chop": {
+    "sounds": [
+      "customhitsounds:axe_chop"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "rimshot": {
+    "sounds": [
+      "customhitsounds:rimshot"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "wet_slap": {
+    "sounds": [
+      "customhitsounds:wet_slap"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "pillow": {
+    "sounds": [
+      "customhitsounds:pillow"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "sword_clash": {
+    "sounds": [
+      "customhitsounds:sword_clash"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "shield_bash": {
+    "sounds": [
+      "customhitsounds:shield_bash"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "frying_pan": {
+    "sounds": [
+      "customhitsounds:frying_pan"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "anvil_ring": {
+    "sounds": [
+      "customhitsounds:anvil_ring"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "chain": {
+    "sounds": [
+      "customhitsounds:chain"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "gong": {
+    "sounds": [
+      "customhitsounds:gong"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "tin_can": {
+    "sounds": [
+      "customhitsounds:tin_can"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "metal_pipe": {
+    "sounds": [
+      "customhitsounds:metal_pipe"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "blade_draw": {
+    "sounds": [
+      "customhitsounds:blade_draw"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "ricochet": {
+    "sounds": [
+      "customhitsounds:ricochet"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "blip": {
+    "sounds": [
+      "customhitsounds:blip"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "jump": {
+    "sounds": [
+      "customhitsounds:jump"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "power_up": {
+    "sounds": [
+      "customhitsounds:power_up"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "combo": {
+    "sounds": [
+      "customhitsounds:combo"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "zap": {
+    "sounds": [
+      "customhitsounds:zap"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "pixel_boom": {
+    "sounds": [
+      "customhitsounds:pixel_boom"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "damage": {
+    "sounds": [
+      "customhitsounds:damage"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "level_up": {
+    "sounds": [
+      "customhitsounds:level_up"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "glitch": {
+    "sounds": [
+      "customhitsounds:glitch"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "menu_select": {
+    "sounds": [
+      "customhitsounds:menu_select"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "arcade_crit": {
+    "sounds": [
+      "customhitsounds:arcade_crit"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "charge_shot": {
+    "sounds": [
+      "customhitsounds:charge_shot"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "quack": {
+    "sounds": [
+      "customhitsounds:quack"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "squeaky_toy": {
+    "sounds": [
+      "customhitsounds:squeaky_toy"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "toy_hammer": {
+    "sounds": [
+      "customhitsounds:toy_hammer"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "raspberry": {
+    "sounds": [
+      "customhitsounds:raspberry"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "slide_down": {
+    "sounds": [
+      "customhitsounds:slide_down"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "slide_up": {
+    "sounds": [
+      "customhitsounds:slide_up"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "plop": {
+    "sounds": [
+      "customhitsounds:plop"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "rubber_band": {
+    "sounds": [
+      "customhitsounds:rubber_band"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "boop": {
+    "sounds": [
+      "customhitsounds:boop"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "clown_horn": {
+    "sounds": [
+      "customhitsounds:clown_horn"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "cartoon_bite": {
+    "sounds": [
+      "customhitsounds:cartoon_bite"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "meow_synth": {
+    "sounds": [
+      "customhitsounds:meow_synth"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "sub_drop": {
+    "sounds": [
+      "customhitsounds:sub_drop"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "deep_boom": {
+    "sounds": [
+      "customhitsounds:deep_boom"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "explosion": {
+    "sounds": [
+      "customhitsounds:explosion"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "cannon": {
+    "sounds": [
+      "customhitsounds:cannon"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "thunder": {
+    "sounds": [
+      "customhitsounds:thunder"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "taiko": {
+    "sounds": [
+      "customhitsounds:taiko"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "timpani": {
+    "sounds": [
+      "customhitsounds:timpani"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "wub": {
+    "sounds": [
+      "customhitsounds:wub"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "frost": {
+    "sounds": [
+      "customhitsounds:frost"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "fireball": {
+    "sounds": [
+      "customhitsounds:fireball"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "arcane": {
+    "sounds": [
+      "customhitsounds:arcane"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "teleport": {
+    "sounds": [
+      "customhitsounds:teleport"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "heal": {
+    "sounds": [
+      "customhitsounds:heal"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "void_hit": {
+    "sounds": [
+      "customhitsounds:void_hit"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "spell_break": {
+    "sounds": [
+      "customhitsounds:spell_break"
+    ],
+    "subtitle": "subtitles.customhitsounds.hit"
+  },
+  "body_fall": {
+    "sounds": [
+      "customhitsounds:body_fall"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
+  },
+  "heavy_land": {
+    "sounds": [
+      "customhitsounds:heavy_land"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
+  },
+  "gravel": {
+    "sounds": [
+      "customhitsounds:gravel"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
+  },
+  "wood_crash": {
+    "sounds": [
+      "customhitsounds:wood_crash"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
+  },
+  "splash": {
+    "sounds": [
+      "customhitsounds:splash"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
+  },
+  "snow_thump": {
+    "sounds": [
+      "customhitsounds:snow_thump"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
+  },
+  "leaves": {
+    "sounds": [
+      "customhitsounds:leaves"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
+  },
+  "tumble": {
+    "sounds": [
+      "customhitsounds:tumble"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
+  },
+  "crater": {
+    "sounds": [
+      "customhitsounds:crater"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
+  },
+  "ball_bounce": {
+    "sounds": [
+      "customhitsounds:ball_bounce"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
+  },
+  "carpet": {
+    "sounds": [
+      "customhitsounds:carpet"
+    ],
+    "subtitle": "subtitles.customhitsounds.fall"
   }
 }

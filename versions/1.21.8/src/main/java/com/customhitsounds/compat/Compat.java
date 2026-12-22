@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.ResourceLocation;
 
 import net.minecraft.util.valueproviders.ConstantFloat;
@@ -55,5 +56,10 @@ public final class Compat {
 	/** A plain sound file (sounds/<path>.ogg) for a user sound. */
 	public static Sound fileSound(ResourceLocation location) {
 		return new Sound(location, ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, false, false, 16);
+	}
+
+	/** An empty sound event without subtitles, to put user sounds in. */
+	public static WeighedSoundEvents soundEvent(ResourceLocation location) {
+		return new WeighedSoundEvents(location, null);
 	}
 }

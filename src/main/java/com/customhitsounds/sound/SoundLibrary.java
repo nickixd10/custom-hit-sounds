@@ -1,116 +1,192 @@
 package com.customhitsounds.sound;
 
+import com.customhitsounds.CustomHitSounds;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 
 /**
  * Catalogue of the sounds offered in the menus.
  * <p>
  * Built-in sounds ({@code customhitsounds:*}) are original sounds made for this mod and are free to use (CC0).
- * The "vanilla" entries only point at sounds that already exist in Minecraft, nothing is copied.
+ * They are listed in library.txt, which tools/generate_sounds.py writes together with the sounds.
+ * The Minecraft entries only point at sounds that already exist in the game, nothing is copied.
  * Players can also drop their own .ogg files into {@code config/customhitsounds/sounds/}.
  */
 public final class SoundLibrary {
-	/** group: the heading the sound is listed under in the sound picker. */
-	public record Entry(String spec, String name, String group) {
-		public Entry(String spec, String name) {
-			this(spec, name, "");
+	/** The headings in the sound list, in this order. */
+	public enum Group {
+		FEATURED("Classics"), CLICKS("Clicks"), BELLS("Bells"), PUNCHES("Punches"), METAL("Metal"), ARCADE("Arcade"),
+		FUNNY("Funny"), BASS("Bass"), MAGIC("Magic"), FALLS("Falls"), FILES("My files"), MINECRAFT("Minecraft"),
+		/** Every other sound event of the game, resource packs and other mods. */
+		GAME("All game sounds");
+
+		public final String label;
+
+		Group(String label) {
+			this.label = label;
 		}
 	}
 
-	public static final String GROUP_FEATURED = "Featured";
-	public static final String GROUP_BUILT_IN = "Built-in sounds";
-	public static final String GROUP_VANILLA = "Minecraft sounds";
-	public static final String GROUP_FILES = "Your .ogg files";
-	public static final String GROUP_OTHER = "Other";
+	/**
+	 * @param millis length, or 0 if it is not known
+	 * @param wave   32 digits (0-9) with the loudness over time, or empty if it is not known
+	 */
+	public record Entry(String spec, String name, Group group, int millis, String wave) {
+		public Entry(String spec, String name, Group group) {
+			this(spec, name, group, 0, "");
+		}
+	}
 
-	/** Shown first: the hit sound set and the 1.8 hit sound. Keep in sync with sounds.json. */
-	public static final Map<String, String> FEATURED = new LinkedHashMap<>();
-
-	/** Original sounds shipped in assets/customhitsounds/sounds. Keep in sync with sounds.json. */
-	public static final Map<String, String> BUILT_IN = new LinkedHashMap<>();
-	/** Sounds that already exist in Minecraft and make good hit/fall sounds. */
-	public static final Map<String, String> VANILLA = new LinkedHashMap<>();
+	public static final String NONE = "none";
+	private static final String FILE = "/assets/customhitsounds/library.txt";
+	private static final List<Entry> BUILT_IN = new ArrayList<>();
+	private static final List<Entry> VANILLA = new ArrayList<>();
+	/** Entries that never change, by spec. */
+	private static final Map<String, Entry> FIXED = new LinkedHashMap<>();
 
 	static {
-		FEATURED.put("hit", "Hit (random 1-3)");
-		FEATURED.put("hit1", "Hit 1");
-		FEATURED.put("hit2", "Hit 2");
-		FEATURED.put("hit3", "Hit 3");
-		// These play Minecraft's own damage/hit1-3 files: the hit sound of 1.8 (in 1.8 a crit made the same sound).
-		FEATURED.put("classic_hit", "1.8 Hit (random, like in 1.8)");
-		FEATURED.put("classic_hit1", "1.8 Hit 1");
-		FEATURED.put("classic_hit2", "1.8 Hit 2");
-		FEATURED.put("classic_hit3", "1.8 Hit 3");
-
-		BUILT_IN.put("ding", "Ding");
-		BUILT_IN.put("double_ding", "Double Ding");
-		BUILT_IN.put("bell", "Bell");
-		BUILT_IN.put("click", "Click");
-		BUILT_IN.put("tick", "Tick");
-		BUILT_IN.put("pop", "Pop");
-		BUILT_IN.put("bubble", "Bubble");
-		BUILT_IN.put("punch", "Punch");
-		BUILT_IN.put("thwack", "Thwack");
-		BUILT_IN.put("slap", "Slap");
-		BUILT_IN.put("snare", "Snare");
-		BUILT_IN.put("smash", "Heavy Smash");
-		BUILT_IN.put("clank", "Metal Clank");
-		BUILT_IN.put("glass", "Glass Tink");
-		BUILT_IN.put("coin", "Coin");
-		BUILT_IN.put("laser", "Laser");
-		BUILT_IN.put("retro", "Retro Hit (8-bit)");
-		BUILT_IN.put("bass", "Bass Kick");
-		BUILT_IN.put("oof", "Oof (synth)");
-		BUILT_IN.put("bonk", "Bonk");
-		BUILT_IN.put("thud", "Thud");
-		BUILT_IN.put("splat", "Splat");
-		BUILT_IN.put("boing", "Boing");
-		BUILT_IN.put("crunch", "Crunch");
-		BUILT_IN.put("soft_land", "Soft Landing");
-
-		VANILLA.put("minecraft:item.mace.smash_ground", "Mace Smash (vanilla)");
-		VANILLA.put("minecraft:item.mace.smash_ground_heavy", "Mace Heavy Smash (vanilla)");
-		VANILLA.put("minecraft:item.mace.smash_air", "Mace Air Smash (vanilla)");
-		VANILLA.put("minecraft:entity.experience_orb.pickup", "XP Orb (vanilla)");
-		VANILLA.put("minecraft:entity.arrow.hit_player", "Arrow Ding (vanilla)");
-		VANILLA.put("minecraft:block.note_block.bell", "Note Block Bell (vanilla)");
-		VANILLA.put("minecraft:block.note_block.pling", "Note Block Pling (vanilla)");
-		VANILLA.put("minecraft:block.note_block.hat", "Note Block Hat (vanilla)");
-		VANILLA.put("minecraft:block.note_block.basedrum", "Note Block Bass Drum (vanilla)");
-		VANILLA.put("minecraft:block.amethyst_block.hit", "Amethyst (vanilla)");
-		VANILLA.put("minecraft:block.anvil.land", "Anvil (vanilla)");
-		VANILLA.put("minecraft:entity.item.break", "Item Break (vanilla)");
-		VANILLA.put("minecraft:entity.zombie.attack_iron_door", "Metal Bang (vanilla)");
-		VANILLA.put("minecraft:entity.slime.squish", "Slime Squish (vanilla)");
-		VANILLA.put("minecraft:block.honey_block.fall", "Honey Splat (vanilla)");
+		read();
+		vanilla("item.mace.smash_ground", "Mace Smash");
+		vanilla("item.mace.smash_ground_heavy", "Mace Heavy Smash");
+		vanilla("item.mace.smash_air", "Mace Air Smash");
+		vanilla("entity.experience_orb.pickup", "XP Orb");
+		vanilla("entity.player.levelup", "Level Up");
+		vanilla("entity.arrow.hit_player", "Arrow Ding");
+		vanilla("block.note_block.bell", "Note Block Bell");
+		vanilla("block.note_block.pling", "Note Block Pling");
+		vanilla("block.note_block.hat", "Note Block Hat");
+		vanilla("block.note_block.snare", "Note Block Snare");
+		vanilla("block.note_block.basedrum", "Note Block Bass Drum");
+		vanilla("block.amethyst_block.hit", "Amethyst");
+		vanilla("block.anvil.land", "Anvil");
+		vanilla("item.trident.hit", "Trident");
+		vanilla("item.shield.block", "Shield Block");
+		vanilla("item.totem.use", "Totem");
+		vanilla("entity.item.break", "Item Break");
+		vanilla("entity.zombie.attack_iron_door", "Metal Bang");
+		vanilla("entity.lightning_bolt.impact", "Lightning");
+		vanilla("entity.firework_rocket.blast", "Firework");
+		vanilla("entity.slime.squish", "Slime Squish");
+		vanilla("block.honey_block.fall", "Honey Splat");
+		vanilla("entity.villager.no", "Villager No");
+		vanilla("entity.goat.screaming.ambient", "Screaming Goat");
+		BUILT_IN.forEach(e -> FIXED.put(e.spec(), e));
+		VANILLA.forEach(e -> FIXED.put(e.spec(), e));
 	}
 
 	private SoundLibrary() {}
 
-	/** Every selectable sound, in menu order: featured, built-in, vanilla, user files, then "none" (mute). */
-	public static List<Entry> all() {
-		List<Entry> list = new ArrayList<>();
-		FEATURED.forEach((id, name) -> list.add(new Entry("customhitsounds:" + id, name, GROUP_FEATURED)));
-		BUILT_IN.forEach((id, name) -> list.add(new Entry("customhitsounds:" + id, name, GROUP_BUILT_IN)));
-		VANILLA.forEach((id, name) -> list.add(new Entry(id, name, GROUP_VANILLA)));
-		for (String file : UserSounds.names()) {
-			list.add(new Entry("file:" + file, "File: " + file, GROUP_FILES));
+	private static void vanilla(String path, String name) {
+		VANILLA.add(new Entry("minecraft:" + path, name, Group.MINECRAFT));
+	}
+
+	private static void read() {
+		// First in the list: the hit sound set and the hit sound of 1.8.
+		Map<String, Entry> featured = new LinkedHashMap<>();
+		featured.put("hit", new Entry("customhitsounds:hit", "Hit (random 1-3)", Group.FEATURED));
+		for (String id : new String[]{"hit1", "hit2", "hit3"}) featured.put(id, null);
+		// These play Minecraft's own damage/hit1-3 files (in 1.8 a critical hit made the same sound).
+		featured.put("classic_hit", new Entry("customhitsounds:classic_hit", "1.8 Hit (random)", Group.FEATURED));
+		for (int i = 1; i <= 3; i++) {
+			featured.put("classic_hit" + i, new Entry("customhitsounds:classic_hit" + i, "1.8 Hit " + i, Group.FEATURED));
 		}
-		list.add(new Entry("none", "None (mute)", GROUP_OTHER));
+		List<Entry> rest = new ArrayList<>();
+		try (InputStream in = SoundLibrary.class.getResourceAsStream(FILE)) {
+			if (in == null) throw new IOException("missing " + FILE);
+			BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+			for (String line = r.readLine(); line != null; line = r.readLine()) {
+				if (line.isBlank() || line.startsWith(";")) continue;
+				String[] p = line.split("\\|");
+				String id = p[0].strip();
+				Entry e = new Entry("customhitsounds:" + id, p[1].strip(), Group.valueOf(p[2].strip().toUpperCase(Locale.ROOT)),
+					Integer.parseInt(p[3].strip()), p[4].strip());
+				if (featured.containsKey(id)) featured.put(id, e);
+				else rest.add(e);
+			}
+		} catch (IOException | RuntimeException e) {
+			CustomHitSounds.LOGGER.error("Could not read the sound library", e);
+		}
+		featured.values().stream().filter(e -> e != null).forEach(BUILT_IN::add);
+		BUILT_IN.add(new Entry(NONE, "Silence", Group.FEATURED));
+		rest.sort(Comparator.comparing(Entry::group)); // stable: keeps the order of the file inside a group
+		BUILT_IN.addAll(rest);
+	}
+
+	/** Every sound of the mod itself (and "none"). */
+	public static List<Entry> builtIn() {
+		return BUILT_IN;
+	}
+
+	/** The selectable sounds in menu order, without {@link Group#GAME}. */
+	public static List<Entry> all() {
+		List<Entry> list = new ArrayList<>(BUILT_IN);
+		for (String file : UserSounds.names()) list.add(file(file));
+		for (Entry e : VANILLA) {
+			// some of them do not exist yet in older versions
+			if (exists(e.spec())) list.add(e);
+		}
 		return list;
 	}
 
-	/** Human readable name for a sound spec, e.g. "customhitsounds:ding" -> "Ding". */
-	public static String describe(String spec) {
-		if (spec == null || spec.isBlank()) return "None (mute)";
-		String s = spec.trim();
-		if (s.contains(",")) return "Random: " + s;
-		for (Entry e : all()) {
-			if (e.spec().equalsIgnoreCase(s)) return e.name();
+	/** Every sound event of the game that is not in {@link #all()}, sorted by name. */
+	public static List<Entry> gameSounds() {
+		Set<String> known = new HashSet<>(FIXED.keySet());
+		List<Entry> list = new ArrayList<>();
+		for (Identifier id : Minecraft.getInstance().getSoundManager().getAvailableSounds()) {
+			String spec = id.toString();
+			if (id.getNamespace().equals(CustomHitSounds.MOD_ID) || known.contains(spec)) continue;
+			list.add(new Entry(spec, spec.startsWith("minecraft:") ? id.getPath() : spec, Group.GAME));
 		}
-		return s;
+		list.sort(Comparator.comparing(Entry::name));
+		return list;
+	}
+
+	private static Entry file(String name) {
+		return new Entry("file:" + name, name.replace('_', ' '), Group.FILES);
+	}
+
+	private static boolean exists(String spec) {
+		Identifier id = SoundRouter.resolve(spec);
+		return id != null && Minecraft.getInstance().getSoundManager().getSoundEvent(id) != null;
+	}
+
+	/** The entry of one sound. Sounds that are not in the lists get one without a length. */
+	public static Entry find(String spec) {
+		String s = spec == null || spec.isBlank() ? NONE : spec.trim();
+		Entry e = FIXED.get(s.toLowerCase(Locale.ROOT));
+		if (e != null) return e;
+		if (s.equalsIgnoreCase("mute")) return FIXED.get(NONE);
+		if (s.regionMatches(true, 0, "file:", 0, 5)) return file(s.substring(5).trim());
+		return new Entry(s, s.startsWith("minecraft:") ? s.substring(10) : s, Group.GAME);
+	}
+
+	/** The sounds of a setting: one, or several when one of them is picked at random every time. */
+	public static List<String> split(String setting) {
+		List<String> list = new ArrayList<>();
+		if (setting != null) for (String s : setting.split(",")) if (!s.isBlank()) list.add(s.trim());
+		if (list.isEmpty()) list.add(NONE);
+		return list;
+	}
+
+	/** Human readable name for a setting, e.g. "customhitsounds:ding" -> "Ding". */
+	public static String describe(String setting) {
+		List<String> parts = split(setting);
+		if (parts.size() == 1) return find(parts.get(0)).name();
+		StringBuilder b = new StringBuilder();
+		for (String s : parts) b.append(b.isEmpty() ? "" : " / ").append(find(s).name());
+		return b.toString();
 	}
 }

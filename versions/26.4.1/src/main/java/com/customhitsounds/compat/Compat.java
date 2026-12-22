@@ -1,0 +1,65 @@
+package com.customhitsounds.compat;
+
+import com.mojang.blaze3d.Blaze3D;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import java.nio.file.Path;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.sounds.Sound;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.WeighedSoundEvents;
+import net.minecraft.resources.Identifier;
+
+import net.minecraft.util.valueproviders.ConstantFloat;
+/** The few Minecraft / Fabric API calls that differ between versions. One copy per versions/<mc> folder. */
+public final class Compat {
+	private Compat() {}
+
+	public static Identifier soundId(SoundInstance sound) {
+		return sound.getIdentifier();
+	}
+
+	public static void openFolder(Path path) {
+		Blaze3D.openPath(path);
+	}
+
+	public static void setScreen(Screen screen) {
+		Minecraft.getInstance().gui.setScreen(screen);
+	}
+
+	public static LiteralArgumentBuilder<FabricClientCommandSource> literal(String name) {
+		return ClientCommands.literal(name);
+	}
+
+	public static <T> RequiredArgumentBuilder<FabricClientCommandSource, T> argument(String name, ArgumentType<T> type) {
+		return ClientCommands.argument(name, type);
+	}
+
+	/** namespace:path id. */
+	public static Identifier id(String namespace, String path) {
+		return Identifier.fromNamespaceAndPath(namespace, path);
+	}
+
+	/** minecraft:path id. */
+	public static Identifier mcId(String path) {
+		return Identifier.withDefaultNamespace(path);
+	}
+
+	public static Screen currentScreen() {
+		return Minecraft.getInstance().gui.screen();
+	}
+
+	/** A plain sound file (sounds/<path>.ogg) for a user sound. */
+	public static Sound fileSound(Identifier location) {
+		return new Sound(location, ConstantFloat.of(1.0f), ConstantFloat.of(1.0f), 1, Sound.Type.FILE, false, false, 16);
+	}
+
+	/** An empty sound event without subtitles, to put user sounds in. */
+	public static WeighedSoundEvents soundEvent(Identifier location) {
+		return new WeighedSoundEvents(null);
+	}
+}

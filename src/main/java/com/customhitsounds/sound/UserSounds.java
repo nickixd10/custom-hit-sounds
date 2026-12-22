@@ -29,6 +29,8 @@ public final class UserSounds {
 	public static final String FILE_PREFIX = "file/";
 	private static final String SOUNDS_PATH_PREFIX = "sounds/" + FILE_PREFIX;
 	private static volatile Map<String, Path> files = Collections.emptyMap();
+	/** The .ogg files that were in the folder the last time. */
+	private static java.util.Set<Path> seen = java.util.Set.of();
 	private static final Map<String, WeighedSoundEvents> EVENTS = new java.util.concurrent.ConcurrentHashMap<>();
 
 	private UserSounds() {}
@@ -41,12 +43,14 @@ public final class UserSounds {
 	public static void reload() {
 		Path dir = folder();
 		Map<String, Path> found = new TreeMap<>();
+		java.util.Set<Path> all = new java.util.HashSet<>();
 		try {
 			Files.createDirectories(dir);
 			try (Stream<Path> s = Files.list(dir)) {
 				s.filter(p -> Files.isRegularFile(p) && p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".ogg"))
 					.forEach(p -> {
 						String raw = p.getFileName().toString();
+						all.add(p);
 						found.putIfAbsent(sanitize(raw.substring(0, raw.length() - 4)), p);
 					});
 			}
@@ -55,8 +59,22 @@ public final class UserSounds {
 			CustomHitSounds.LOGGER.error("Could not read sounds folder {}", dir, e);
 		}
 		files = found;
+		seen = all;
 		EVENTS.clear();
 		CustomHitSounds.LOGGER.info("Found {} custom sound file(s) in {}", found.size(), dir);
+	}
+
+	/** Reads the folder again if files were added or removed. Returns true if so. */
+	public static boolean reloadIfChanged() {
+		java.util.Set<Path> now = new java.util.HashSet<>();
+		try (Stream<Path> s = Files.list(folder())) {
+			s.filter(p -> Files.isRegularFile(p) && p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".ogg")).forEach(now::add);
+		} catch (IOException | java.io.UncheckedIOException e) {
+			return false;
+		}
+		if (now.equals(seen)) return false;
+		reload();
+		return true;
 	}
 
 	public static List<String> names() {
@@ -94,7 +112,7 @@ public final class UserSounds {
 		String name = location.getPath().substring(FILE_PREFIX.length());
 		if (!files.containsKey(name)) return null;
 		return EVENTS.computeIfAbsent(name, n -> {
-			WeighedSoundEvents event = new WeighedSoundEvents(location, null);
+			WeighedSoundEvents event = Compat.soundEvent(location);
 			event.addSound(Compat.fileSound(location));
 			return event;
 		});
@@ -122,10 +140,10 @@ public final class UserSounds {
 			Custom Hit Sounds - your own sound files
 			========================================
 
-			Put .ogg (Ogg Vorbis) files in this folder, then run /customhitsounds reload
-			(or press "Reload sounds" in the config screen).
+			Put .ogg (Ogg Vorbis) files in this folder. While the settings screen is open they
+			show up by themselves under "My files"; otherwise run /customhitsounds reload.
 
-			A file called "my hit.ogg" shows up in the menu as "File: my_hit"
+			A file called "my hit.ogg" is called "my hit" in the menu
 			and can be typed in the config as:  file:my_hit
 
 			Tips:

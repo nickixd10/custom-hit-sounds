@@ -52,6 +52,7 @@ jobs:
 
             | Minecraft | File |
             |---|---|
+            | 26.4, 26.4.1 | `custom-hit-sounds-*+mc26.4.1.jar` |
             | 26.3 | `custom-hit-sounds-*+mc26.3.jar` |
             | 26.2 | `custom-hit-sounds-*+mc26.2.jar` |
             | 26.1, 26.1.1, 26.1.2 | `custom-hit-sounds-*+mc26.1.2.jar` |
